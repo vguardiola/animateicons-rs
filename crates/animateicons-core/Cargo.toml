@@ -1,0 +1,18 @@
+[package]
+name = "animateicons-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Framework-agnostic animated vector icon engine ported from AnimateIcons (1,500 icons)"
+
+[features]
+default = ["lucide", "huge"]
+lucide = []
+huge = []
+
+[dependencies]
+kurbo = "0.11"
+thiserror = "2"
+
+[lints]
+workspace = true

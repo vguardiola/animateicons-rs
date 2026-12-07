@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>animateicons-rs — 1,500 Native Animated Icons for Rust</title>
+  <meta name="description" content="Native Rust port of AnimateIcons (by Avijit Dey): 1,500 animated vector icons (999 Lucide + 501 Huge) for egui, Iced, Slint, GTK4, and tiny-skia. No WebView, 0% idle CPU.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("color-scheme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+      const urlLang = new URLSearchParams(location.search).get("lang");
+      const savedLang = localStorage.getItem("lang");
+      const pick = [urlLang, savedLang, ...(navigator.languages || [navigator.language || "en"])]
+        .filter(Boolean)
+        .map((l) => String(l).toLowerCase().slice(0, 2))
+        .find((l) => l === "en" || l === "es" || l === "ca");
+      if (pick) document.documentElement.lang = pick;
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip_link">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" data-i18n-aria-label="brand_aria" aria-label="animateicons-rs home">
+        <span class="brand-icon" data-icon="sparkles" data-size="22" aria-hidden="true"></span>
+        <span class="brand-name">animateicons<span class="brand-accent">-rs</span></span>
+      </a>
+
+      <nav class="site-nav" data-i18n-aria-label="nav_aria" aria-label="Main navigation">
+        <a href="#origin" data-i18n="nav_origin">AnimateIcons</a>
+        <a href="#playground" data-i18n="nav_playground">Playground</a>
+        <a href="#frameworks" data-i18n="nav_frameworks">Frameworks</a>
+        <a href="#architecture" data-i18n="nav_architecture">Architecture</a>
+        <a href="#licenses" data-i18n="nav_licenses">Licenses</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switcher" role="group" data-i18n-aria-label="lang_switcher_aria" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="true" title="English">EN</button>
+          <button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="false" title="Español">ES</button>
+          <button type="button" class="lang-btn" data-lang="ca" lang="ca" aria-pressed="false" title="Català">CA</button>
+        </div>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle">
+          <span class="theme-when-dark">
+            <span class="sr-only" data-i18n="theme_to_light">Switch to light theme</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2M20 12h2m-15.66 5.66-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-when-light">
+            <span class="sr-only" data-i18n="theme_to_dark">Switch to dark theme</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+        </button>
+        <a class="btn btn-sm btn-primary" href="#frameworks" data-i18n="header_cta">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n="hero_eyebrow">Native Rust port of AnimateIcons · 1,500 icons · No WebView</span>
+          </p>
+          <h1 data-i18n-html="hero_title">Native animated icons for your <span class="text-gradient">Rust</span> apps.</h1>
+          <p class="hero-lead" data-i18n-html="hero_lead">
+            A declarative keyframe engine over <code>kurbo::BezPath</code> compiled once and ready for
+            <strong>egui</strong>, <strong>Iced</strong>, <strong>Slint</strong>, <strong>GTK4</strong>, and <strong>tiny-skia</strong>.
+            Faithfully ported from <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> with <strong>0% idle CPU</strong>.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#playground" data-i18n="hero_cta_primary">Explore Playground</a>
+            <a class="btn btn-ghost" href="#frameworks" data-i18n="hero_cta_secondary">View framework code</a>
+          </div>
+
+          <div class="install-bar">
+            <code>cargo add animateicons-egui</code>
+            <button type="button" class="copy-btn" data-copy="cargo add animateicons-egui" data-i18n="btn_copy" data-i18n-aria-label="copy_cargo_aria" aria-label="Copy cargo add command">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated Native Rust Desktop Window -->
+        <div class="hero-demo" data-i18n-aria-label="hero_demo_aria" aria-label="Interactive preview of a native Rust desktop toolbar">
+          <div class="window-chrome">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="window-title">desktop_demo — animateicons-egui (60 FPS)</div>
+            <div class="window-pill">kurbo + BezPath</div>
+          </div>
+
+          <div class="window-toolbar" role="toolbar" data-i18n-aria-label="toolbar_aria" aria-label="Interactive toolbar">
+            <button type="button" class="tb-btn" data-icon="house" data-size="22" title="Icon::LuHouse" data-i18n-aria-label="tb_home" aria-label="Home (Icon::LuHouse)"></button>
+            <button type="button" class="tb-btn" data-icon="folder-open" data-size="22" title="Icon::LuFolderOpen" data-i18n-aria-label="tb_folder" aria-label="Open folder"></button>
+            <button type="button" class="tb-btn" data-icon="search" data-size="22" title="Icon::LuSearch" data-i18n-aria-label="tb_search" aria-label="Search"></button>
+            <span class="tb-sep" aria-hidden="true"></span>
+            <button type="button" class="tb-btn" data-icon="refresh-cw" data-size="22" title="Icon::LuRefreshCw" data-i18n-aria-label="tb_refresh" aria-label="Reload"></button>
+            <button type="button" class="tb-btn" data-icon="download" data-size="22" title="Icon::LuDownload" data-i18n-aria-label="tb_download" aria-label="Download"></button>
+            <button type="button" class="tb-btn" data-icon="copy" data-size="22" title="Icon::LuCopy" data-i18n-aria-label="tb_copy" aria-label="Copy"></button>
+            <button type="button" class="tb-btn" data-icon="trash-2" data-size="22" title="Icon::LuTrash2" data-i18n-aria-label="tb_delete" aria-label="Delete"></button>
+            <span class="tb-sep" aria-hidden="true"></span>
+            <button type="button" class="tb-btn" data-icon="bell-ring" data-size="22" title="Icon::LuBellRing" data-i18n-aria-label="tb_bell" aria-label="Notifications"></button>
+            <button type="button" class="tb-btn" data-icon="settings" data-size="22" title="Icon::LuSettings" data-i18n-aria-label="tb_settings" aria-label="Settings"></button>
+          </div>
+
+          <div class="window-body">
+            <div class="hero-stage-grid">
+              <div class="stage-tile" data-icon="bell-ring" data-size="40">
+                <span class="stage-label">LuBellRing</span>
+              </div>
+              <div class="stage-tile" data-icon="settings" data-size="40">
+                <span class="stage-label">LuSettings</span>
+              </div>
+              <div class="stage-tile" data-icon="trash-2" data-size="40">
+                <span class="stage-label">LuTrash2</span>
+              </div>
+              <div class="stage-tile" data-icon="check" data-size="40">
+                <span class="stage-label">LuCheck</span>
+              </div>
+              <div class="stage-tile" data-icon="send" data-size="40">
+                <span class="stage-label">LuSend</span>
+              </div>
+              <div class="stage-tile" data-icon="flame" data-size="40">
+                <span class="stage-label">LuFlame</span>
+              </div>
+            </div>
+            <p class="window-hint" data-i18n="window_hint">Hover or click any icon in the window to see the real animation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Strip -->
+    <section class="stats-strip" data-i18n-aria-label="stats_aria" aria-label="Key metrics">
+      <div class="container stats-grid">
+        <div class="stat">
+          <span class="stat-num" data-i18n="stat_icons_num">1,500</span>
+          <span class="stat-label" data-i18n="stat_icons_label">Icons (999 Lucide + 501 Huge)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">5</span>
+          <span class="stat-label" data-i18n="stat_backends_label">Native Rust GUI backends</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">0%</span>
+          <span class="stat-label" data-i18n="stat_cpu_label">Idle CPU (on-demand repainting)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">MIT / ISC</span>
+          <span class="stat-label" data-i18n="stat_license_label">100% permissive core &amp; icons</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Original Project Reference (AnimateIcons) -->
+    <section class="section origin-section" id="origin">
+      <div class="container">
+        <div class="origin-card">
+          <div class="origin-copy">
+            <p class="section-kicker" data-i18n="origin_kicker">Original project &amp; attribution</p>
+            <h2 data-i18n-html="origin_title">Built on the original <span class="text-gradient">AnimateIcons</span></h2>
+            <p class="origin-desc" data-i18n-html="origin_desc">
+              <code>animateicons-rs</code> is an independent native Rust port of
+              <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer"><strong>AnimateIcons</strong></a>,
+              the open-source animated icon library created by <strong>Avijit Dey</strong> (<code>Avijit07x</code>) under the MIT License.
+              All 1,500 SVG definitions, Motion keyframe tracks, and cubic-Bézier timings originate directly from the upstream AnimateIcons project.
+            </p>
+            <div class="origin-actions">
+              <a class="btn btn-primary" href="https://animateicons.in" target="_blank" rel="noreferrer" data-i18n="origin_btn_web">
+                Visit animateicons.in ↗
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer" data-i18n="origin_btn_github">
+                Avijit07x/animateicons on GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="origin-compare">
+            <div class="origin-box">
+              <span class="badge" data-i18n="origin_upstream_badge">Upstream · Web</span>
+              <h3>AnimateIcons</h3>
+              <p data-i18n="origin_upstream_desc">Original project by Avijit Dey for React, Motion, and web interfaces.</p>
+              <a class="origin-url" href="https://animateicons.in" target="_blank" rel="noreferrer">animateicons.in</a>
+            </div>
+            <div class="origin-arrow" aria-hidden="true">→</div>
+            <div class="origin-box origin-box-accent">
+              <span class="badge" data-i18n="origin_port_badge">This port · Native Rust</span>
+              <h3>animateicons-rs</h3>
+              <p data-i18n="origin_port_desc">Same 1,500 icons and keyframes compiled to kurbo::BezPath for Rust desktop apps.</p>
+              <span class="origin-url">egui · Iced · Slint · GTK4 · tiny-skia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Playground -->
+    <section class="section section-alt" id="playground">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="pg_kicker">Live Playground</p>
+            <h2 data-i18n="pg_title">Try them right now</h2>
+            <p class="section-desc" data-i18n-html="pg_desc">
+              Interactive sample from the catalog using the exact same keyframes and <code>cubic-bezier</code> curves.
+              Click any icon to copy its Rust variant (<code>Icon::Lu...</code>).
+            </p>
+          </div>
+        </div>
+
+        <div class="playground-controls">
+          <label class="search-field">
+            <span class="sr-only" data-i18n="pg_search_sr">Search icons</span>
+            <input type="search" id="icon-search" data-i18n-placeholder="pg_search_placeholder" placeholder="Search icon (bell, settings, trash, wifi...)" autocomplete="off">
+          </label>
+
+          <div class="slider-group">
+            <label for="size-slider"><span data-i18n="pg_size">Size</span> <output id="size-out">36px</output></label>
+            <input type="range" id="size-slider" min="20" max="56" value="36">
+          </div>
+
+          <div class="slider-group">
+            <label for="speed-slider"><span data-i18n="pg_duration">Duration</span> <output id="speed-out">1.0×</output></label>
+            <input type="range" id="speed-slider" min="0.4" max="2.0" step="0.1" value="1.0">
+          </div>
+
+          <div class="slider-group">
+            <label for="stroke-slider"><span data-i18n="pg_stroke">Stroke</span> <output id="stroke-out">2.0</output></label>
+            <input type="range" id="stroke-slider" min="1.2" max="2.8" step="0.1" value="2.0">
+          </div>
+
+          <button type="button" class="btn btn-sm btn-ghost" id="loop-toggle" data-i18n="pg_play_all">Play all</button>
+        </div>
+
+        <div class="playground-grid" id="playground-grid" aria-live="polite"></div>
+
+        <p class="playground-foot" id="playground-foot" data-i18n-html="pg_foot">
+          Showing <strong id="visible-count">18</strong> featured icons on the web · The <code>animateicons-core</code> crate includes all <strong>1,500</strong> icons via feature flags (<code>lucide</code> and <code>huge</code>).
+        </p>
+      </div>
+    </section>
+
+    <!-- Framework Switcher Tabs -->
+    <section class="section" id="frameworks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="fw_kicker">Native integration</p>
+            <h2 data-i18n="fw_title">One engine, five frameworks</h2>
+            <p class="section-desc" data-i18n-html="fw_desc">
+              Pick the adapter for your desktop stack. Every backend shares <code>animateicons-core</code> and the same 1,500 definitions.
+            </p>
+          </div>
+        </div>
+
+        <div class="tabs" id="framework-tabs">
+          <div class="tablist" role="tablist" focusgroup="tablist nomemory" data-i18n-aria-label="fw_tablist_aria" aria-label="Native Rust frameworks">
+            <button type="button" role="tab" id="tab-egui" aria-selected="true" focusgroupstart>egui</button>
+            <button type="button" role="tab" id="tab-iced" aria-selected="false">Iced</button>
+            <button type="button" role="tab" id="tab-slint" aria-selected="false">Slint</button>
+            <button type="button" role="tab" id="tab-gtk4" aria-selected="false">GTK4</button>
+            <button type="button" role="tab" id="tab-skia" aria-selected="false">tiny-skia</button>
+          </div>
+
+          <div class="tabpanels">
+            <!-- egui -->
+            <div role="tabpanel" aria-labelledby="tab-egui" tabindex="0">
+              <div class="panel-card">
+                <div class="panel-meta">
+                  <h3>animateicons-egui</h3>
+                  <p data-i18n-html="fw_egui_desc">Native <code>egui::Widget</code> over <code>egui::Painter</code> with lazy global caching (<code>OnceLock</code>) and 0% idle CPU.</p>
+                  <ul class="bullet-list">
+                    <li data-i18n-html="fw_egui_b1">Triggers: <code>Hover</code>, <code>Loop</code>, <code>Active(bool)</code>, and <code>Static</code></li>
+                    <li data-i18n-html="fw_egui_b2">Rounded caps (<code>LineCap::Round</code>) and filled shape support</li>
+                    <li data-i18n="fw_egui_b3">Demo with searchable gallery of all 1,500 icons</li>
+                  </ul>
+                  <div class="cmd-chip">
+                    <code>cargo run -p animateicons-egui --example desktop_demo</code>
+                    <button type="button" class="copy-btn" data-copy="cargo run -p animateicons-egui --example desktop_demo" data-i18n="btn_copy">Copy</button>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-head">
+                    <span>src/toolbar.rs</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-egui" data-i18n="btn_copy">Copy</button>
+                  </div>
+                  <pre><code id="code-egui">use animateicons_egui::{AnimatedIcon, Icon, Trigger};
+
+pub fn toolbar(ui: &amp;mut egui::Ui) {
+    if ui.add(
+        AnimatedIcon::new(Icon::LuSettings)
+            .size(24.0)
+            .hover_color(egui::Color32::from_rgb(232, 93, 42))
+            .trigger(Trigger::Hover),
+    ).clicked() {
+        // Open settings
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Iced -->
+            <div role="tabpanel" aria-labelledby="tab-iced" hidden="until-found">
+              <div class="panel-card">
+                <div class="panel-meta">
+                  <h3>animateicons-iced</h3>
+                  <p data-i18n-html="fw_iced_desc"><code>iced::widget::canvas::Program</code> translating <code>kurbo::BezPath</code> directly into native Iced 0.13 vector curves.</p>
+                  <ul class="bullet-list">
+                    <li data-i18n-html="fw_iced_b1">GPU / <code>tiny-skia</code> strokes with <code>LineCap::Round</code></li>
+                    <li data-i18n-html="fw_iced_b2">Vsync-driven frames via <code>iced::window::frames()</code></li>
+                    <li data-i18n-html="fw_iced_b3">Direct <code>.on_click(Message)</code> and hover color support</li>
+                  </ul>
+                  <div class="cmd-chip">
+                    <code>cargo run -p animateicons-iced --example iced_demo</code>
+                    <button type="button" class="copy-btn" data-copy="cargo run -p animateicons-iced --example iced_demo" data-i18n="btn_copy">Copy</button>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-head">
+                    <span>src/view.rs</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-iced" data-i18n="btn_copy">Copy</button>
+                  </div>
+                  <pre><code id="code-iced">use animateicons_iced::{AnimatedIconProgram, Icon};
+use iced::Color;
+
+AnimatedIconProgram::new(Icon::LuBellRing, self.now)
+    .size(36.0)
+    .color(Color::WHITE)
+    .hover_color(Color::from_rgb(0.91, 0.36, 0.16))
+    .on_click(Message::OpenNotifications)
+    .view()</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slint -->
+            <div role="tabpanel" aria-labelledby="tab-slint" hidden="until-found">
+              <div class="panel-card">
+                <div class="panel-meta">
+                  <h3>animateicons-slint</h3>
+                  <p data-i18n-html="fw_slint_desc">Rasterizes each frame at HiDPI density into a <code>slint::Image</code> via <code>animateicons-tiny-skia</code> for your <code>.slint</code> components.</p>
+                  <ul class="bullet-list">
+                    <li data-i18n="fw_slint_b1">Subpixel CPU antialiasing with zero GPU requirements</li>
+                    <li data-i18n="fw_slint_b2">Works with software, FemtoVG, and Skia renderers</li>
+                    <li data-i18n="fw_slint_b3">License note: review Slint's GPLv3 / Royalty-Free / Commercial options</li>
+                  </ul>
+                  <div class="cmd-chip">
+                    <code>cargo run -p animateicons-slint --example slint_demo</code>
+                    <button type="button" class="copy-btn" data-copy="cargo run -p animateicons-slint --example slint_demo" data-i18n="btn_copy">Copy</button>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-head">
+                    <span>src/main.rs</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-slint" data-i18n="btn_copy">Copy</button>
+                  </div>
+                  <pre><code id="code-slint">use animateicons_slint::{Color, Icon, RenderOptions, render_slint_image};
+
+let compiled = Icon::LuDownload.def().compile()?;
+let img = render_slint_image(&amp;compiled, true, elapsed, RenderOptions {
+    size_px: 88, // 2x HiDPI
+    color: Color::WHITE,
+    ..Default::default()
+});</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- GTK4 -->
+            <div role="tabpanel" aria-labelledby="tab-gtk4" hidden="until-found">
+              <div class="panel-card">
+                <div class="panel-meta">
+                  <h3>animateicons-gtk4</h3>
+                  <p data-i18n-html="fw_gtk4_desc"><code>gtk4::DrawingArea</code> widget drawing vector paths directly onto <code>cairo::Context</code> with <code>EventControllerMotion</code> and <code>add_tick_callback</code>.</p>
+                  <ul class="bullet-list">
+                    <li data-i18n="fw_gtk4_b1">Native integration with GTK4 FrameClock / Wayland / X11</li>
+                    <li data-i18n="fw_gtk4_b2">Direct quadratic and cubic curves in Cairo</li>
+                    <li data-i18n="fw_gtk4_b3">No WebKitGTK or intermediate textures required</li>
+                  </ul>
+                  <div class="cmd-chip">
+                    <code>cargo run -p animateicons-gtk4 --example gtk4_demo</code>
+                    <button type="button" class="copy-btn" data-copy="cargo run -p animateicons-gtk4 --example gtk4_demo" data-i18n="btn_copy">Copy</button>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-head">
+                    <span>src/ui.rs</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-gtk4" data-i18n="btn_copy">Copy</button>
+                  </div>
+                  <pre><code id="code-gtk4">use std::{cell::Cell, rc::Rc};
+use animateicons_gtk4::{Icon, animated_icon_widget};
+
+let looping = Rc::new(Cell::new(false));
+let icon = animated_icon_widget(
+    Icon::LuRefreshCw,
+    36,
+    (0.91, 0.36, 0.16, 1.0),
+    looping,
+);</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- tiny-skia -->
+            <div role="tabpanel" aria-labelledby="tab-skia" hidden="until-found">
+              <div class="panel-card">
+                <div class="panel-meta">
+                  <h3>animateicons-tiny-skia</h3>
+                  <p data-i18n-html="fw_skia_desc">CPU vector rasterizer to RGBA <code>tiny_skia::Pixmap</code>. Ideal for <strong>Bevy</strong> textures, <code>softbuffer</code>, sprite export, or headless servers.</p>
+                  <ul class="bullet-list">
+                    <li data-i18n="fw_skia_b1">Direct premultiplied RGBA buffer or PNG output</li>
+                    <li data-i18n-html="fw_skia_b2">Reuse buffers with <code>render_into_pixmap</code> without reallocating</li>
+                    <li data-i18n="fw_skia_b3">BSD-3-Clause + MIT licensed</li>
+                  </ul>
+                  <div class="cmd-chip">
+                    <code>cargo run -p animateicons-tiny-skia --example export_frames</code>
+                    <button type="button" class="copy-btn" data-copy="cargo run -p animateicons-tiny-skia --example export_frames" data-i18n="btn_copy">Copy</button>
+                  </div>
+                </div>
+                <div class="code-box">
+                  <div class="code-head">
+                    <span>examples/export_frames.rs</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-skia" data-i18n="btn_copy">Copy</button>
+                  </div>
+                  <pre><code id="code-skia">use animateicons_tiny_skia::{Color, Icon, RenderOptions, render_to_pixmap};
+
+let compiled = Icon::LuBellRing.def().compile()?;
+let opts = RenderOptions {
+    size_px: 128,
+    color: Color::from_rgba8(232, 93, 42, 255),
+    ..Default::default()
+};
+if let Some(pixmap) = render_to_pixmap(&amp;compiled, true, 0.35, opts) {
+    pixmap.save_png("bell-frame.png")?;
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section section-alt" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="arch_kicker">Technical design</p>
+            <h2 data-i18n="arch_title">Built for native performance</h2>
+          </div>
+        </div>
+
+        <div class="pipeline" data-i18n-aria-label="arch_pipeline_aria" aria-label="Architecture pipeline">
+          <a class="pipe-node pipe-node-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">
+            <span class="pipe-step">01</span>
+            <strong data-i18n="pipe_1_title">AnimateIcons Catalog ↗</strong>
+            <span data-i18n="pipe_1_desc">1,500 SVGs + Motion keyframes</span>
+          </a>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node">
+            <span class="pipe-step">02</span>
+            <strong>tools/generate_icons.py</strong>
+            <span data-i18n="pipe_2_desc">Static Rust code + feature flags</span>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node pipe-node-accent">
+            <span class="pipe-step">03</span>
+            <strong>animateicons-core</strong>
+            <span data-i18n="pipe_3_desc">kurbo::BezPath + cubic-bezier engine</span>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-node">
+            <span class="pipe-step">04</span>
+            <strong data-i18n="pipe_4_title">Your native app</strong>
+            <span>egui · Iced · Slint · GTK4 · tiny-skia</span>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3 data-i18n="feat_1_title">Compile once, zero per-frame parsing</h3>
+            <p data-i18n-html="feat_1_desc">
+              Each icon is parsed once into <code>kurbo::BezPath</code> with a precomputed bounding box.
+              During animation only 2D affine matrices and <code>kurbo::dash</code> are evaluated.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3 data-i18n="feat_2_title">True Motion / CSS fidelity</h3>
+            <p data-i18n-html="feat_2_desc">
+              Supports <code>x</code>, <code>y</code>, <code>rotate</code>, <code>scale</code>, <code>scaleX/Y</code>,
+              <code>skewX/Y</code>, <code>opacity</code>, <code>stroke-dashoffset</code>, <code>pathLength</code>,
+              <code>times</code>, <code>delay</code>, and viewBox or bbox origins.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3 data-i18n="feat_3_title">Granular feature flags</h3>
+            <p data-i18n-html="feat_3_desc">
+              Enable only <code>lucide</code> (999) or <code>huge</code> (501) in <code>Cargo.toml</code> to keep
+              compile times minimal (~3s for the full catalog) and binaries lean.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Licenses -->
+    <section class="section" id="licenses">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="lic_kicker">Legal transparency</p>
+            <h2 data-i18n="lic_title">Clear licenses from day one</h2>
+            <p class="section-desc" data-i18n-html="lic_desc">
+              All upstream notices are preserved in <code>LICENSE</code> and <code>THIRD_PARTY_NOTICES.md</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="license-grid">
+          <div class="license-card">
+            <span class="badge">MIT</span>
+            <h3>animateicons-rs &amp; AnimateIcons</h3>
+            <p data-i18n-html="lic_1_desc">
+              Workspace Rust code and animation definitions ported from
+              <a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer"><code>Avijit07x/animateicons</code></a>
+              (by Avijit Dey).
+            </p>
+          </div>
+          <div class="license-card">
+            <span class="badge">ISC / MIT</span>
+            <h3>Lucide, Feather &amp; Hugeicons Free</h3>
+            <p data-i18n="lic_2_desc">All 999 Lucide icons (ISC + Feather MIT) and 501 Hugeicons Free icons (MIT) allow commercial use with attribution.</p>
+          </div>
+          <div class="license-card">
+            <span class="badge" data-i18n="lic_3_badge">GUI Note</span>
+            <h3 data-i18n="lic_3_title">Optional backends</h3>
+            <p data-i18n-html="lic_3_desc"><code>egui</code>, <code>iced</code>, and <code>tiny-skia</code> are MIT/Apache-2.0/BSD-3. <code>gtk4</code> links LGPL-2.1 and <code>slint</code> offers GPLv3, Royalty-Free, or Commercial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n-html="footer_credit">
+        <strong>animateicons-rs</strong> — Native Rust port of
+        <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a>
+        by Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).
+      </p>
+      <div class="footer-links">
+        <a href="https://animateicons.in" target="_blank" rel="noreferrer">animateicons.in</a>
+        <a href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer" data-i18n="footer_upstream">Upstream GitHub</a>
+        <a href="../README.md">README</a>
+        <a href="../LICENSE">LICENSE</a>
+        <a href="../THIRD_PARTY_NOTICES.md">Third-Party Notices</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

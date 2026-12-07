@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/animateicons-core",
+    "crates/animateicons-tiny-skia",
+    "crates/animateicons-egui",
+    "crates/animateicons-iced",
+    "crates/animateicons-slint",
+    "crates/animateicons-gtk4",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
