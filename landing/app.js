@@ -342,7 +342,8 @@ const TRANSLATIONS = {
       "Enable only <code>lucide</code> (999) or <code>huge</code> (501) in <code>Cargo.toml</code> to keep compile times minimal (~3s for the full catalog) and binaries lean.",
     lic_kicker: "Legal transparency",
     lic_title: "Clear licenses from day one",
-    lic_desc: "All upstream notices are preserved in <code>LICENSE</code> and <code>THIRD_PARTY_NOTICES.md</code>.",
+    lic_desc:
+      'All upstream notices are preserved in <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/LICENSE" target="_blank" rel="noreferrer"><code>LICENSE</code></a> and <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer"><code>THIRD_PARTY_NOTICES.md</code></a>.',
     lic_1_desc:
       'Workspace Rust code and animation definitions ported from <a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer"><code>Avijit07x/animateicons</code></a> (by Avijit Dey).',
     lic_2_desc:
@@ -352,7 +353,7 @@ const TRANSLATIONS = {
     lic_3_desc:
       "<code>egui</code>, <code>iced</code>, and <code>tiny-skia</code> are MIT/Apache-2.0/BSD-3. <code>gtk4</code> links LGPL-2.1 and <code>slint</code> offers GPLv3, Royalty-Free, or Commercial.",
     footer_credit:
-      '<strong>animateicons-rs</strong> — Native Rust port of <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> by Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
+      '<a class="inline-link" href="https://github.com/vguardiola/animateicons-rs" target="_blank" rel="noreferrer"><strong>animateicons-rs</strong></a> — Native Rust port of <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> by Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
     footer_upstream: "Upstream GitHub",
     toast_copied: "Copied",
   },
@@ -471,7 +472,8 @@ const TRANSLATIONS = {
       "Activa solo <code>lucide</code> (999) o <code>huge</code> (501) desde <code>Cargo.toml</code> para mantener tiempos de compilación mínimos (~3s para todo el catálogo) y binarios ligeros.",
     lic_kicker: "Transparencia legal",
     lic_title: "Licencias claras desde el primer día",
-    lic_desc: "Todos los avisos upstream se incluyen en <code>LICENSE</code> y <code>THIRD_PARTY_NOTICES.md</code>.",
+    lic_desc:
+      'Todos los avisos upstream se incluyen en <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/LICENSE" target="_blank" rel="noreferrer"><code>LICENSE</code></a> y <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer"><code>THIRD_PARTY_NOTICES.md</code></a>.',
     lic_1_desc:
       'Código Rust del workspace y definiciones de animaciones portadas de <a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer"><code>Avijit07x/animateicons</code></a> (de Avijit Dey).',
     lic_2_desc:
@@ -481,7 +483,7 @@ const TRANSLATIONS = {
     lic_3_desc:
       "<code>egui</code>, <code>iced</code> y <code>tiny-skia</code> son MIT/Apache-2.0/BSD-3. <code>gtk4</code> enlaza LGPL-2.1 y <code>slint</code> ofrece GPLv3, Royalty-Free o Comercial.",
     footer_credit:
-      '<strong>animateicons-rs</strong> — Port nativo en Rust basado en <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> de Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
+      '<a class="inline-link" href="https://github.com/vguardiola/animateicons-rs" target="_blank" rel="noreferrer"><strong>animateicons-rs</strong></a> — Port nativo en Rust basado en <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> de Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
     footer_upstream: "GitHub original",
     toast_copied: "Copiado",
   },
@@ -600,7 +602,8 @@ const TRANSLATIONS = {
       "Activa només <code>lucide</code> (999) o <code>huge</code> (501) des de <code>Cargo.toml</code> per mantenir temps de compilació mínims (~3s per a tot el catàleg) i binaris lleugers.",
     lic_kicker: "Transparència legal",
     lic_title: "Llicències clares des del primer dia",
-    lic_desc: "Tots els avisos upstream es conserven a <code>LICENSE</code> i <code>THIRD_PARTY_NOTICES.md</code>.",
+    lic_desc:
+      'Tots els avisos upstream es conserven a <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/LICENSE" target="_blank" rel="noreferrer"><code>LICENSE</code></a> i <a class="inline-link" href="https://github.com/vguardiola/animateicons-rs/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer"><code>THIRD_PARTY_NOTICES.md</code></a>.',
     lic_1_desc:
       'Codi Rust del workspace i definicions d\'animacions portades d\'<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer"><code>Avijit07x/animateicons</code></a> (d\'Avijit Dey).',
     lic_2_desc:
@@ -610,7 +613,7 @@ const TRANSLATIONS = {
     lic_3_desc:
       "<code>egui</code>, <code>iced</code> i <code>tiny-skia</code> són MIT/Apache-2.0/BSD-3. <code>gtk4</code> enllaça LGPL-2.1 i <code>slint</code> ofereix GPLv3, Royalty-Free o Comercial.",
     footer_credit:
-      '<strong>animateicons-rs</strong> — Port natiu en Rust basat en <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> d\'Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
+      '<a class="inline-link" href="https://github.com/vguardiola/animateicons-rs" target="_blank" rel="noreferrer"><strong>animateicons-rs</strong></a> — Port natiu en Rust basat en <a class="inline-link" href="https://animateicons.in" target="_blank" rel="noreferrer">AnimateIcons</a> d\'Avijit Dey (<a class="inline-link" href="https://github.com/Avijit07x/animateicons" target="_blank" rel="noreferrer">GitHub</a>).',
     footer_upstream: "GitHub original",
     toast_copied: "Copiat",
   },
@@ -648,6 +651,10 @@ function applyLanguage(lang, { persist = false } = {}) {
 
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute("content", t("meta_desc"));
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle) ogTitle.setAttribute("content", t("meta_title"));
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc) ogDesc.setAttribute("content", t("meta_desc"));
 
   for (const el of document.querySelectorAll("[data-i18n]")) {
     el.textContent = t(el.dataset.i18n);
