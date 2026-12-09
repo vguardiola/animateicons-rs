@@ -18,7 +18,7 @@ lucide = []
 huge = []
 
 [dependencies]
-kurbo = "0.11"
+kurbo = "0.13"
 thiserror = "2"
 
 [lints]

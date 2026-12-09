@@ -41,7 +41,7 @@ You can also depend on the individual backend crates directly as shown below.
 
 ---
 
-## 2. `animateicons-egui` (`egui 0.31`)
+## 2. `animateicons-egui` (`egui 0.38`)
 
 ```toml
 [dependencies]
@@ -119,7 +119,7 @@ fn draw_in_rect(ui: &mut egui::Ui, rect: egui::Rect, active: bool, elapsed: f32)
 
 ---
 
-## 3. `animateicons-iced` (`iced 0.13`)
+## 3. `animateicons-iced` (`iced 0.14`)
 
 ```toml
 [dependencies]
@@ -202,7 +202,7 @@ fn compile_download_icon() -> Result<animateicons_slint::CompiledIcon, animateic
 
 ---
 
-## 5. `animateicons-gtk4` (`gtk4 0.9`)
+## 5. `animateicons-gtk4` (`gtk4 0.11`)
 
 ```toml
 [dependencies]

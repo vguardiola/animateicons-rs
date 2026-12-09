@@ -10,10 +10,10 @@ No WebView, no JavaScript runtime: every icon is compiled directly to `kurbo::Be
 | --- | --- | --- | --- |
 | `animateicons` | Umbrella crate | Re-exports `core` + optional GUI adapters | — |
 | `animateicons-core` | Pure Rust (no GUI) | `kurbo::BezPath` + keyframe engine | — |
-| `animateicons-egui` | `egui 0.31` | `egui::Painter` + `AnimatedIcon` widget | `cargo run -p animateicons-egui --example desktop_demo` |
-| `animateicons-iced` | `iced 0.13` | `iced::widget::canvas::Program` | `cargo run -p animateicons-iced --example iced_demo` |
+| `animateicons-egui` | `egui 0.38` | `egui::Painter` + `AnimatedIcon` widget | `cargo run -p animateicons-egui --example desktop_demo` |
+| `animateicons-iced` | `iced 0.14` | `iced::widget::canvas::Program` | `cargo run -p animateicons-iced --example iced_demo` |
 | `animateicons-slint` | `slint 1.19` | `slint::Image` via `animateicons-tiny-skia` | `cargo run -p animateicons-slint --example slint_demo` |
-| `animateicons-gtk4` | `gtk4 0.9` | `gtk4::DrawingArea` + native `cairo` | `cargo run -p animateicons-gtk4 --example gtk4_demo` |
+| `animateicons-gtk4` | `gtk4 0.11` | `gtk4::DrawingArea` + native `cairo` | `cargo run -p animateicons-gtk4 --example gtk4_demo` |
 | `animateicons-tiny-skia` | CPU RGBA / PNG | `tiny-skia::Pixmap` (Bevy, `softbuffer`, sprites) | `cargo run -p animateicons-tiny-skia --example export_frames` |
 | `animateicons-mcp` | MCP stdio + CLI | JSON-RPC 2.0 server, snippets, PNG export | `cargo run -p animateicons-mcp -- --help` |
 
@@ -36,7 +36,7 @@ animateicons-core  (Icon enum, IconDef, Easing, Track, NodeAnimation, CompiledIc
 Install `animateicons` with only the icon sets and GUI backends you need:
 
 ```toml
-animateicons = { version = "0.1.1", default-features = false, features = ["lucide", "egui"] }
+animateicons = { version = "0.1.2", default-features = false, features = ["lucide", "egui"] }
 ```
 
 ### Feature Flags (`animateicons-core`)

@@ -13,9 +13,9 @@ categories = ["gui", "graphics"]
 description = "Slint image helper and demo for AnimateIcons (all 1,500 icons)"
 
 [dependencies]
-animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
-animateicons-tiny-skia = { version = "0.1.1", path = "../animateicons-tiny-skia" }
-slint = { version = "1.9", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software"] }
+animateicons-core = { version = "0.1.2", path = "../animateicons-core" }
+animateicons-tiny-skia = { version = "0.1.2", path = "../animateicons-tiny-skia" }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software"] }
 
 [lints]
 workspace = true

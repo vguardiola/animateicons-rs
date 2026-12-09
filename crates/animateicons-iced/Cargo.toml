@@ -13,9 +13,9 @@ categories = ["gui", "graphics"]
 description = "Iced canvas widget and renderer for AnimateIcons (all 1,500 icons)"
 
 [dependencies]
-animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
-iced = { version = "0.13", features = ["canvas"] }
-kurbo = "0.11"
+animateicons-core = { version = "0.1.2", path = "../animateicons-core" }
+iced = { version = "0.14", features = ["canvas"] }
+kurbo = "0.13"
 
 [lints]
 workspace = true

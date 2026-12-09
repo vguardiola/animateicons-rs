@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, RwLock};
 
 pub use animateicons_core::{CompiledIcon, Easing, EvaluatedStroke, Icon, IconDef, Library};
-use egui::{Color32, Id, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, Widget};
+use egui::{Color32, IdSalt, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, Widget};
 use kurbo::PathEl;
 
 /// Controls when an [`AnimatedIcon`] plays its animation.
@@ -70,7 +70,7 @@ pub struct AnimatedIcon {
     stroke_scale: f32,
     trigger: Trigger,
     sense: Sense,
-    id_salt: Option<Id>,
+    id_salt: Option<IdSalt>,
 }
 
 impl AnimatedIcon {
@@ -141,8 +141,8 @@ impl AnimatedIcon {
 
     /// Sets an explicit salt for the internal animation state ID.
     #[must_use]
-    pub fn id_salt(mut self, salt: impl std::hash::Hash) -> Self {
-        self.id_salt = Some(Id::new(salt));
+    pub fn id_salt(mut self, salt: impl std::hash::Hash + std::fmt::Debug) -> Self {
+        self.id_salt = Some(IdSalt::new(salt));
         self
     }
 }

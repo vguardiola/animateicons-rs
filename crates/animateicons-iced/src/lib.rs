@@ -7,10 +7,9 @@ use std::sync::{Arc, OnceLock, RwLock};
 use std::time::Instant;
 
 pub use animateicons_core::{CompiledIcon, Easing, Icon, IconDef, Library};
-use iced::event::Status;
 use iced::mouse;
 use iced::widget::canvas::{
-    Canvas, Event, Frame, Geometry, LineCap, LineJoin, Path, Program, Stroke,
+    Action, Canvas, Event, Frame, Geometry, LineCap, LineJoin, Path, Program, Stroke,
 };
 use iced::{Color, Element, Length, Point, Rectangle, Renderer, Theme};
 use kurbo::PathEl;
@@ -138,10 +137,10 @@ impl<Message: Clone> Program<Message> for AnimatedIconProgram<Message> {
     fn update(
         &self,
         state: &mut Self::State,
-        event: Event,
+        event: &Event,
         bounds: Rectangle,
         cursor: mouse::Cursor,
-    ) -> (Status, Option<Message>) {
+    ) -> Option<Action<Message>> {
         match event {
             Event::Mouse(mouse::Event::CursorMoved { .. }) => {
                 let is_over = cursor.is_over(bounds);
@@ -150,7 +149,7 @@ impl<Message: Clone> Program<Message> for AnimatedIconProgram<Message> {
                     state.started_at = Some(self.now);
                 }
                 state.hovered = is_over;
-                (Status::Ignored, None)
+                None
             }
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
                 if cursor.is_over(bounds) =>
@@ -158,11 +157,11 @@ impl<Message: Clone> Program<Message> for AnimatedIconProgram<Message> {
                 state.playing = true;
                 state.started_at = Some(self.now);
                 if let Some(msg) = self.on_click.clone() {
-                    return (Status::Captured, Some(msg));
+                    return Some(Action::publish(msg).and_capture());
                 }
-                (Status::Ignored, None)
+                None
             }
-            _ => (Status::Ignored, None),
+            _ => None,
         }
     }
 

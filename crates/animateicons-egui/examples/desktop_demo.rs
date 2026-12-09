@@ -56,15 +56,15 @@ impl Default for DemoApp {
 }
 
 impl eframe::App for DemoApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        ctx.set_visuals(if self.dark_mode {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        ui.ctx().set_visuals(if self.dark_mode {
             egui::Visuals::dark()
         } else {
             egui::Visuals::light()
         });
 
         // Desktop app toolbar preview
-        egui::TopBottomPanel::top("toolbar").show(ctx, |ui| {
+        egui::Panel::top("toolbar").show(ui, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.strong("Toolbar:");
@@ -135,7 +135,7 @@ impl eframe::App for DemoApp {
         let end = (start + PAGE_SIZE).min(filtered.len());
         let page_slice = &filtered[start..end];
 
-        egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
+        egui::Panel::bottom("status").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(format!(
                     "Showing {}–{} of {} matching icons ({} total)",
@@ -162,7 +162,7 @@ impl eframe::App for DemoApp {
             });
         });
 
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 ui.label("Search:");

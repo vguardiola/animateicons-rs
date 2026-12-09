@@ -388,7 +388,7 @@ const TRANSLATIONS = {
     fw_egui_b2: "Rounded caps (<code>LineCap::Round</code>) and filled shape support",
     fw_egui_b3: "Demo with searchable gallery of all 1,500 icons",
     fw_iced_desc:
-      "<code>iced::widget::canvas::Program</code> translating <code>kurbo::BezPath</code> directly into native Iced 0.13 vector curves.",
+      "<code>iced::widget::canvas::Program</code> translating <code>kurbo::BezPath</code> directly into native Iced 0.14 vector curves.",
     fw_iced_b1: "GPU / <code>tiny-skia</code> strokes with <code>LineCap::Round</code>",
     fw_iced_b2: "Vsync-driven frames via <code>iced::window::frames()</code>",
     fw_iced_b3: "Direct <code>.on_click(Message)</code> and hover color support",
@@ -546,7 +546,7 @@ const TRANSLATIONS = {
     fw_egui_b2: "Remates redondeados (<code>LineCap::Round</code>) y soporte de rellenos",
     fw_egui_b3: "Demo con galería buscable de los 1.500 iconos",
     fw_iced_desc:
-      "<code>iced::widget::canvas::Program</code> que traduce directamente <code>kurbo::BezPath</code> a curvas vectoriales nativas de Iced 0.13.",
+      "<code>iced::widget::canvas::Program</code> que traduce directamente <code>kurbo::BezPath</code> a curvas vectoriales nativas de Iced 0.14.",
     fw_iced_b1: "Trazos acelerados por GPU / <code>tiny-skia</code> con <code>LineCap::Round</code>",
     fw_iced_b2: "Sincronizado con vsync vía <code>iced::window::frames()</code>",
     fw_iced_b3: "Soporte directo de <code>.on_click(Message)</code> y color en hover",
@@ -704,7 +704,7 @@ const TRANSLATIONS = {
     fw_egui_b2: "Extrems arrodonits (<code>LineCap::Round</code>) i suport de farciments",
     fw_egui_b3: "Demo amb galeria cercable de les 1.500 icones",
     fw_iced_desc:
-      "<code>iced::widget::canvas::Program</code> que tradueix directament <code>kurbo::BezPath</code> a corbes vectorials natives d'Iced 0.13.",
+      "<code>iced::widget::canvas::Program</code> que tradueix directament <code>kurbo::BezPath</code> a corbes vectorials natives d'Iced 0.14.",
     fw_iced_b1: "Traços accelerats per GPU / <code>tiny-skia</code> amb <code>LineCap::Round</code>",
     fw_iced_b2: "Sincronitzat amb vsync via <code>iced::window::frames()</code>",
     fw_iced_b3: "Suport directe de <code>.on_click(Message)</code> i color en hover",

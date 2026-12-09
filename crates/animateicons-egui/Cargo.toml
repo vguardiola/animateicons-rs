@@ -13,12 +13,12 @@ categories = ["gui", "graphics"]
 description = "egui renderer and widget for AnimateIcons vector animations"
 
 [dependencies]
-animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
-egui = "0.31"
-kurbo = "0.11"
+animateicons-core = { version = "0.1.2", path = "../animateicons-core" }
+egui = "0.38"
+kurbo = "0.13"
 
 [dev-dependencies]
-eframe = "0.31"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "wayland", "wgpu", "x11"] }
 
 [lints]
 workspace = true

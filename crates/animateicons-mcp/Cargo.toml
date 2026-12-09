@@ -13,8 +13,8 @@ categories = ["command-line-utilities", "development-tools"]
 description = "Native Rust MCP server and CLI for searching, inspecting, exporting, and generating snippets for AnimateIcons"
 
 [dependencies]
-animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
-animateicons-tiny-skia = { version = "0.1.1", path = "../animateicons-tiny-skia" }
+animateicons-core = { version = "0.1.2", path = "../animateicons-core" }
+animateicons-tiny-skia = { version = "0.1.2", path = "../animateicons-tiny-skia" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2"

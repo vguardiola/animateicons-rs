@@ -262,7 +262,7 @@ pub fn list_frameworks() -> Vec<FrameworkInfo> {
         FrameworkInfo {
             crate_name: "animateicons-egui",
             framework_id: "egui",
-            target: "egui 0.31",
+            target: "egui 0.38",
             renderer: "egui::Painter + AnimatedIcon widget",
             license: "MIT (egui: MIT OR Apache-2.0)",
             example_command: Some("cargo run -p animateicons-egui --example desktop_demo"),
@@ -271,7 +271,7 @@ pub fn list_frameworks() -> Vec<FrameworkInfo> {
         FrameworkInfo {
             crate_name: "animateicons-iced",
             framework_id: "iced",
-            target: "iced 0.13",
+            target: "iced 0.14",
             renderer: "iced::widget::canvas::Program",
             license: "MIT (iced: MIT)",
             example_command: Some("cargo run -p animateicons-iced --example iced_demo"),
@@ -280,7 +280,7 @@ pub fn list_frameworks() -> Vec<FrameworkInfo> {
         FrameworkInfo {
             crate_name: "animateicons-slint",
             framework_id: "slint",
-            target: "slint 1.9+",
+            target: "slint 1.19",
             renderer: "slint::Image via animateicons-tiny-skia",
             license: "MIT (slint: GPL-3.0-only OR Slint-Royalty-free-2.0 OR Commercial)",
             example_command: Some("cargo run -p animateicons-slint --example slint_demo"),
@@ -289,7 +289,7 @@ pub fn list_frameworks() -> Vec<FrameworkInfo> {
         FrameworkInfo {
             crate_name: "animateicons-gtk4",
             framework_id: "gtk4",
-            target: "gtk4 0.9",
+            target: "gtk4 0.11",
             renderer: "gtk4::DrawingArea + native Cairo",
             license: "MIT (gtk4-rs: MIT; system GTK4: LGPL-2.1)",
             example_command: Some("cargo run -p animateicons-gtk4 --example gtk4_demo"),

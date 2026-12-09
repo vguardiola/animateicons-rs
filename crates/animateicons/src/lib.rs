@@ -4,7 +4,7 @@
 //! `slint`, `gtk4`, `tiny-skia`) you need via Cargo features:
 //!
 //! ```toml
-//! animateicons = { version = "0.1.1", default-features = false, features = ["lucide", "egui"] }
+//! animateicons = { version = "0.1.2", default-features = false, features = ["lucide", "egui"] }
 //! ```
 
 #![deny(missing_docs)]

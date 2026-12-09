@@ -6,7 +6,7 @@ Umbrella crate for the **AnimateIcons** Rust ecosystem — **1,500 animated vect
 
 ```toml
 [dependencies]
-animateicons = { version = "0.1.1", default-features = false, features = ["lucide", "egui"] }
+animateicons = { version = "0.1.2", default-features = false, features = ["lucide", "egui"] }
 ```
 
 ```rust

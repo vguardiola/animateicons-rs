@@ -1,7 +1,7 @@
 {
   "name": "animateicons-rs",
   "displayName": "AnimateIcons for Rust",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "1,500 native animated vector icons for Rust GUIs (egui, Iced, Slint, GTK4, tiny-skia) with an MCP catalog/snippet server and integration skill.",
   "logo": "assets/logo.svg",
   "author": {

@@ -1,4 +1,4 @@
-//! Interactive Iced 0.13 desktop gallery of all 1,500 AnimateIcons.
+//! Interactive Iced 0.14 desktop gallery of all 1,500 AnimateIcons.
 
 use std::time::Instant;
 
@@ -7,9 +7,10 @@ use iced::widget::{button, checkbox, column, container, row, scrollable, text, t
 use iced::{Alignment, Color, Element, Length, Subscription, Theme};
 
 fn main() -> iced::Result {
-    iced::application("AnimateIcons for Rust / Iced — All 1,500 Icons", App::update, App::view)
+    iced::application(App::default, App::update, App::view)
+        .title("AnimateIcons for Rust / Iced — All 1,500 Icons")
         .subscription(App::subscription)
-        .theme(|_| Theme::Dark)
+        .theme(Theme::Dark)
         .run()
 }
 
@@ -88,7 +89,9 @@ impl App {
             button("All").on_press(Message::SetLibrary(None)),
             button("Lucide").on_press(Message::SetLibrary(Some(Library::Lucide))),
             button("Huge").on_press(Message::SetLibrary(Some(Library::Huge))),
-            checkbox("Loop", self.looping).on_toggle(Message::ToggleLoop),
+            checkbox(self.looping)
+                .label("Loop")
+                .on_toggle(Message::ToggleLoop),
             button("Prev").on_press(Message::PrevPage),
             text(format!("Page {}/{} ({} icons)", page + 1, total_pages, filtered.len())),
             button("Next").on_press(Message::NextPage),

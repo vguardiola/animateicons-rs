@@ -21,7 +21,7 @@ fn main() -> Result<(), animateicons_core::Error> {
 Both icon sets are enabled by default. Disable one to reduce binary size:
 
 ```toml
-animateicons-core = { version = "0.1.1", default-features = false, features = ["lucide"] }
+animateicons-core = { version = "0.1.2", default-features = false, features = ["lucide"] }
 ```
 
 - `lucide` — 999 Lucide icons (`Icon::Lu*`, `stroke-width = 2.0`)

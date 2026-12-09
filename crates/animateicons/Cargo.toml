@@ -23,12 +23,12 @@ slint = ["dep:animateicons-slint"]
 gtk4 = ["dep:animateicons-gtk4"]
 
 [dependencies]
-animateicons-core = { version = "0.1.1", path = "../animateicons-core", default-features = false }
-animateicons-tiny-skia = { version = "0.1.1", path = "../animateicons-tiny-skia", optional = true }
-animateicons-egui = { version = "0.1.1", path = "../animateicons-egui", optional = true }
-animateicons-iced = { version = "0.1.1", path = "../animateicons-iced", optional = true }
-animateicons-slint = { version = "0.1.1", path = "../animateicons-slint", optional = true }
-animateicons-gtk4 = { version = "0.1.1", path = "../animateicons-gtk4", optional = true }
+animateicons-core = { version = "0.1.2", path = "../animateicons-core", default-features = false }
+animateicons-tiny-skia = { version = "0.1.2", path = "../animateicons-tiny-skia", optional = true }
+animateicons-egui = { version = "0.1.2", path = "../animateicons-egui", optional = true }
+animateicons-iced = { version = "0.1.2", path = "../animateicons-iced", optional = true }
+animateicons-slint = { version = "0.1.2", path = "../animateicons-slint", optional = true }
+animateicons-gtk4 = { version = "0.1.2", path = "../animateicons-gtk4", optional = true }
 
 [lints]
 workspace = true
