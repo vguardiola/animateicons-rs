@@ -1,15 +1,9 @@
 // animateicons-rs landing page — zero-dependency WAAPI icon engine + UI controls
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const BATCH_SIZE = 72;
 
-const EASE_MAP = {
-  linear: "linear",
-  easeIn: "cubic-bezier(0.42, 0, 1, 1)",
-  easeOut: "cubic-bezier(0, 0, 0.58, 1)",
-  easeInOut: "cubic-bezier(0.42, 0, 0.58, 1)",
-};
-
-// 18 authentic Lucide icons matching crates/animateicons-core
+// 18 authentic Lucide icons matching crates/animateicons-core (instant Hero + offline fallback)
 const ICONS = [
   {
     id: "bell-ring",
@@ -212,7 +206,75 @@ const ICONS = [
   },
 ];
 
-const ICON_MAP = new Map(ICONS.map((ic) => [ic.id, ic]));
+function normalizeLegacyAnim(anim) {
+  if (!anim) return null;
+  if (Array.isArray(anim.tr)) return anim;
+  const tr = [];
+  const base = { d: anim.dur ?? 0.7, dl: anim.delay ?? 0, e: anim.ease || "io" };
+  if (anim.times) base.t = anim.times;
+  const push = (p, k) => {
+    if (k) tr.push({ p, k, ...base });
+  };
+  push("x", anim.x);
+  push("y", anim.y);
+  push("rot", anim.rotate);
+  push("s", anim.scale);
+  push("sx", anim.scaleX);
+  push("sy", anim.scaleY);
+  push("skx", anim.skewX);
+  push("sky", anim.skewY);
+  push("op", anim.opacity);
+  push("do", anim.dashoffset);
+  push("pl", anim.pathLength);
+  const origin = anim.origin || "50% 50%";
+  const box = origin.includes("px") ? "view" : "fill";
+  return { box, o: origin, tr };
+}
+
+function normalizeLegacyNode(node) {
+  return {
+    t: node.tag,
+    d: node.d,
+    cx: node.cx,
+    cy: node.cy,
+    r: node.r,
+    rx: node.rx,
+    ry: node.ry,
+    x: node.x,
+    y: node.y,
+    w: node.width,
+    h: node.height,
+    x1: node.x1,
+    y1: node.y1,
+    x2: node.x2,
+    y2: node.y2,
+    f: node.f,
+    s: node.s,
+    da: node.dasharray,
+    a: normalizeLegacyAnim(node.anim),
+    c: node.children ? node.children.map(normalizeLegacyNode) : undefined,
+  };
+}
+
+function normalizeIcon(ic) {
+  if (Array.isArray(ic.c)) return ic;
+  return {
+    id: ic.id,
+    n: ic.id,
+    v: ic.variant,
+    l: "lucide",
+    vb: 24,
+    sw: 2,
+    d: 1.0,
+    tags: ic.tags || "",
+    ra: normalizeLegacyAnim(ic.rootAnim),
+    c: (ic.nodes || []).map(normalizeLegacyNode),
+  };
+}
+
+const BUILTIN_ICONS = ICONS.map(normalizeIcon);
+const ICON_MAP = new Map(BUILTIN_ICONS.map((ic) => [ic.id, ic]));
+let catalog = BUILTIN_ICONS;
 
 const state = {
   lang: "en",
@@ -221,7 +283,13 @@ const state = {
   strokeWidth: 2.0,
   looping: false,
   loopTimer: null,
-  visibleCount: ICONS.length,
+  libFilter: "all",
+  copyFormat: "variant",
+  query: "",
+  renderLimit: BATCH_SIZE,
+  visibleCount: BUILTIN_ICONS.length,
+  matchingCount: BUILTIN_ICONS.length,
+  totalCount: BUILTIN_ICONS.length,
 };
 
 const SUPPORTED_LANGS = new Set(["en", "es", "ca"]);
@@ -237,6 +305,7 @@ const TRANSLATIONS = {
     nav_origin: "AnimateIcons",
     nav_playground: "Playground",
     nav_frameworks: "Frameworks",
+    nav_ai: "MCP & Skill",
     nav_architecture: "Architecture",
     nav_licenses: "Licenses",
     lang_switcher_aria: "Language",
@@ -251,6 +320,7 @@ const TRANSLATIONS = {
     hero_cta_secondary: "View framework code",
     btn_copy: "Copy",
     copy_cargo_aria: "Copy cargo add command",
+    hero_umbrella_note: 'Or use the umbrella crate: <code>cargo add animateicons -F egui</code>',
     hero_demo_aria: "Interactive preview of a native Rust desktop toolbar",
     toolbar_aria: "Interactive toolbar",
     tb_home: "Home (Icon::LuHouse)",
@@ -282,17 +352,31 @@ const TRANSLATIONS = {
     pg_kicker: "Live Playground",
     pg_title: "Try them right now",
     pg_desc:
-      "Interactive sample from the catalog using the exact same keyframes and <code>cubic-bezier</code> curves. Click any icon to copy its Rust variant (<code>Icon::Lu...</code>).",
+      "Interactive catalog using the exact same keyframes and <code>cubic-bezier</code> curves. Click any icon to copy its Rust variant or ready-to-paste framework snippet.",
     pg_search_sr: "Search icons",
-    pg_search_placeholder: "Search icon (bell, settings, trash, wifi...)",
+    pg_search_placeholder: "Search 1,500 icons (bell, settings, trash, wifi...)",
+    pg_lib_filter_aria: "Filter by icon library",
+    pg_filter_all: "All (1,500)",
+    pg_filter_lucide: "Lucide (999)",
+    pg_filter_huge: "Huge (501)",
+    pg_copy_label: "Copy as",
+    pg_copy_variant: "Variant (Icon::...)",
+    pg_copy_egui: "egui snippet",
+    pg_copy_iced: "Iced snippet",
+    pg_copy_slint: "Slint snippet",
+    pg_copy_gtk4: "GTK4 snippet",
+    pg_copy_skia: "tiny-skia snippet",
     pg_size: "Size",
     pg_duration: "Duration",
     pg_stroke: "Stroke",
     pg_play_all: "Play all",
     pg_pause_all: "Pause all",
     pg_card_title_prefix: "Copy",
+    pg_load_more: "Load more",
+    pg_load_more_count: "Load {count} more ({remaining} remaining)",
+    pg_empty: "No icons match your search.",
     pg_foot:
-      'Showing <strong id="visible-count">18</strong> featured icons on the web · The <code>animateicons-core</code> crate includes all <strong>1,500</strong> icons via feature flags (<code>lucide</code> and <code>huge</code>).',
+      'Showing <strong id="visible-count">18</strong> of <strong id="matching-count">18</strong> matching icons (<strong id="total-count">18</strong> in catalog) · Click any card to copy.',
     fw_kicker: "Native integration",
     fw_title: "One engine, five frameworks",
     fw_desc:
@@ -323,6 +407,18 @@ const TRANSLATIONS = {
     fw_skia_b1: "Direct premultiplied RGBA buffer or PNG output",
     fw_skia_b2: "Reuse buffers with <code>render_into_pixmap</code> without reallocating",
     fw_skia_b3: "BSD-3-Clause + MIT licensed",
+    ai_kicker: "AI-ready workflow",
+    ai_title: "AI Agents, MCP Server & Skill",
+    ai_desc:
+      "Give coding agents deterministic access to all 1,500 icons, verified Rust snippets, and PNG exports—eliminating hallucinated <code>Icon::...</code> variants.",
+    ai_card_title: "animateicons-mcp & Workspace Skill",
+    ai_card_desc:
+      "<code>animateicons-mcp</code> is a native Rust MCP server and CLI with fuzzy search across all 1,500 icons, verified Rust snippet generation, and PNG frame export—eliminating LLM variant hallucinations in <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, and <strong>Codex</strong>. Pair it with the workspace Skill (<code>.agents/skills/animateicons-rs/SKILL.md</code>) and Plugin (<code>plugins/animateicons-rs</code>).",
+    ai_b1: "Fuzzy search across all 1,500 Lucide & Huge icons with library filtering",
+    ai_b2: "Verified Rust snippets for <code>egui</code>, <code>iced</code>, <code>slint</code>, <code>gtk4</code>, and <code>tiny-skia</code>",
+    ai_b3: "PNG animation frame export via <code>animateicons-tiny-skia</code>",
+    copy_mcp_install_aria: "Copy cargo install command for animateicons-mcp",
+    ai_cli_head: "CLI quick examples",
     arch_kicker: "Technical design",
     arch_title: "Built for native performance",
     arch_pipeline_aria: "Architecture pipeline",
@@ -367,6 +463,7 @@ const TRANSLATIONS = {
     nav_origin: "AnimateIcons",
     nav_playground: "Playground",
     nav_frameworks: "Frameworks",
+    nav_ai: "MCP y Skill",
     nav_architecture: "Arquitectura",
     nav_licenses: "Licencias",
     lang_switcher_aria: "Idioma",
@@ -381,6 +478,7 @@ const TRANSLATIONS = {
     hero_cta_secondary: "Ver código por framework",
     btn_copy: "Copiar",
     copy_cargo_aria: "Copiar comando cargo add",
+    hero_umbrella_note: 'O usa el crate unificado: <code>cargo add animateicons -F egui</code>',
     hero_demo_aria: "Vista previa interactiva de una barra de herramientas nativa en Rust",
     toolbar_aria: "Barra de herramientas interactiva",
     tb_home: "Inicio (Icon::LuHouse)",
@@ -412,17 +510,31 @@ const TRANSLATIONS = {
     pg_kicker: "Playground en vivo",
     pg_title: "Pruébalos ahora mismo",
     pg_desc:
-      "Muestra interactiva de iconos del catálogo con sus mismos keyframes y curvas <code>cubic-bezier</code>. Haz clic en cualquiera para copiar su variante Rust (<code>Icon::Lu...</code>).",
+      "Catálogo interactivo con los mismos keyframes y curvas <code>cubic-bezier</code>. Haz clic en cualquier icono para copiar su variante Rust o un snippet listo para tu framework.",
     pg_search_sr: "Buscar iconos",
-    pg_search_placeholder: "Buscar icono (bell, settings, trash, wifi...)",
+    pg_search_placeholder: "Buscar entre 1.500 iconos (bell, settings, trash, wifi...)",
+    pg_lib_filter_aria: "Filtrar por librería de iconos",
+    pg_filter_all: "Todos (1.500)",
+    pg_filter_lucide: "Lucide (999)",
+    pg_filter_huge: "Huge (501)",
+    pg_copy_label: "Copiar como",
+    pg_copy_variant: "Variante (Icon::...)",
+    pg_copy_egui: "Snippet egui",
+    pg_copy_iced: "Snippet Iced",
+    pg_copy_slint: "Snippet Slint",
+    pg_copy_gtk4: "Snippet GTK4",
+    pg_copy_skia: "Snippet tiny-skia",
     pg_size: "Tamaño",
     pg_duration: "Duración",
     pg_stroke: "Trazo",
     pg_play_all: "Reproducir todos",
     pg_pause_all: "Pausar todos",
     pg_card_title_prefix: "Copiar",
+    pg_load_more: "Cargar más",
+    pg_load_more_count: "Cargar {count} más ({remaining} restantes)",
+    pg_empty: "Ningún icono coincide con tu búsqueda.",
     pg_foot:
-      'Mostrando <strong id="visible-count">18</strong> iconos destacados en la web · El crate <code>animateicons-core</code> incluye los <strong>1.500</strong> completos activables por <em>feature flags</em> (<code>lucide</code> y <code>huge</code>).',
+      'Mostrando <strong id="visible-count">18</strong> de <strong id="matching-count">18</strong> iconos coincidentes (<strong id="total-count">18</strong> en catálogo) · Haz clic para copiar.',
     fw_kicker: "Integración nativa",
     fw_title: "Un solo motor, cinco frameworks",
     fw_desc:
@@ -453,6 +565,18 @@ const TRANSLATIONS = {
     fw_skia_b1: "Salida directa a buffer RGBA premultiplicado o PNG",
     fw_skia_b2: "Reutiliza buffers con <code>render_into_pixmap</code> sin realocar",
     fw_skia_b3: "Licencia BSD-3-Clause + MIT",
+    ai_kicker: "Flujo listo para IA",
+    ai_title: "Agentes IA, Servidor MCP y Skill",
+    ai_desc:
+      "Da a tus agentes de código acceso determinista a los 1.500 iconos, snippets Rust verificados y exportación a PNG, evitando variantes <code>Icon::...</code> inventadas.",
+    ai_card_title: "animateicons-mcp y Skill del workspace",
+    ai_card_desc:
+      "<code>animateicons-mcp</code> es un servidor MCP nativo en Rust y CLI con búsqueda difusa sobre los 1.500 iconos, generación de snippets Rust verificados y exportación de frames PNG, eliminando alucinaciones de variantes en <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong> y <strong>Codex</strong>. Combínalo con la Skill del workspace (<code>.agents/skills/animateicons-rs/SKILL.md</code>) y el Plugin (<code>plugins/animateicons-rs</code>).",
+    ai_b1: "Búsqueda difusa entre los 1.500 iconos Lucide y Huge con filtro por librería",
+    ai_b2: "Snippets Rust verificados para <code>egui</code>, <code>iced</code>, <code>slint</code>, <code>gtk4</code> y <code>tiny-skia</code>",
+    ai_b3: "Exportación de frames de animación a PNG mediante <code>animateicons-tiny-skia</code>",
+    copy_mcp_install_aria: "Copiar comando cargo install para animateicons-mcp",
+    ai_cli_head: "Ejemplos rápidos de CLI",
     arch_kicker: "Diseño técnico",
     arch_title: "Construido para rendimiento nativo",
     arch_pipeline_aria: "Pipeline de arquitectura",
@@ -497,6 +621,7 @@ const TRANSLATIONS = {
     nav_origin: "AnimateIcons",
     nav_playground: "Playground",
     nav_frameworks: "Frameworks",
+    nav_ai: "MCP i Skill",
     nav_architecture: "Arquitectura",
     nav_licenses: "Llicències",
     lang_switcher_aria: "Idioma",
@@ -511,6 +636,7 @@ const TRANSLATIONS = {
     hero_cta_secondary: "Veure codi per framework",
     btn_copy: "Copiar",
     copy_cargo_aria: "Copiar l'ordre cargo add",
+    hero_umbrella_note: 'O fes servir el crate unificat: <code>cargo add animateicons -F egui</code>',
     hero_demo_aria: "Vista prèvia interactiva d'una barra d'eines nativa en Rust",
     toolbar_aria: "Barra d'eines interactiva",
     tb_home: "Inici (Icon::LuHouse)",
@@ -542,17 +668,31 @@ const TRANSLATIONS = {
     pg_kicker: "Playground en viu",
     pg_title: "Prova-les ara mateix",
     pg_desc:
-      "Mostra interactiva d'icones del catàleg amb els mateixos keyframes i corbes <code>cubic-bezier</code>. Fes clic en qualsevol per copiar-ne la variant Rust (<code>Icon::Lu...</code>).",
+      "Catàleg interactiu amb els mateixos keyframes i corbes <code>cubic-bezier</code>. Fes clic en qualsevol icona per copiar-ne la variant Rust o un fragment llest per al teu framework.",
     pg_search_sr: "Cercar icones",
-    pg_search_placeholder: "Cercar icona (bell, settings, trash, wifi...)",
+    pg_search_placeholder: "Cercar entre 1.500 icones (bell, settings, trash, wifi...)",
+    pg_lib_filter_aria: "Filtrar per llibreria d'icones",
+    pg_filter_all: "Tots (1.500)",
+    pg_filter_lucide: "Lucide (999)",
+    pg_filter_huge: "Huge (501)",
+    pg_copy_label: "Copiar com a",
+    pg_copy_variant: "Variant (Icon::...)",
+    pg_copy_egui: "Fragment egui",
+    pg_copy_iced: "Fragment Iced",
+    pg_copy_slint: "Fragment Slint",
+    pg_copy_gtk4: "Fragment GTK4",
+    pg_copy_skia: "Fragment tiny-skia",
     pg_size: "Mida",
     pg_duration: "Durada",
     pg_stroke: "Traç",
     pg_play_all: "Reproduir tots",
     pg_pause_all: "Pausar tots",
     pg_card_title_prefix: "Copiar",
+    pg_load_more: "Carregar-ne més",
+    pg_load_more_count: "Carregar-ne {count} més ({remaining} restants)",
+    pg_empty: "Cap icona coincideix amb la cerca.",
     pg_foot:
-      'Mostrant <strong id="visible-count">18</strong> icones destacades al web · El crate <code>animateicons-core</code> inclou les <strong>1.500</strong> completes activables per <em>feature flags</em> (<code>lucide</code> i <code>huge</code>).',
+      'Mostrant <strong id="visible-count">18</strong> de <strong id="matching-count">18</strong> icones coincidents (<strong id="total-count">18</strong> al catàleg) · Fes clic per copiar.',
     fw_kicker: "Integració nativa",
     fw_title: "Un sol motor, cinc frameworks",
     fw_desc:
@@ -583,6 +723,18 @@ const TRANSLATIONS = {
     fw_skia_b1: "Sortida directa a búfer RGBA premultiplicat o PNG",
     fw_skia_b2: "Reutilitza búfers amb <code>render_into_pixmap</code> sense tornar a reservar memòria",
     fw_skia_b3: "Llicència BSD-3-Clause + MIT",
+    ai_kicker: "Flux preparat per a IA",
+    ai_title: "Agents IA, Servidor MCP i Skill",
+    ai_desc:
+      "Dona als teus agents de codi accés determinista a les 1.500 icones, fragments Rust verificats i exportació a PNG, evitant variants <code>Icon::...</code> inventades.",
+    ai_card_title: "animateicons-mcp i Skill del workspace",
+    ai_card_desc:
+      "<code>animateicons-mcp</code> és un servidor MCP natiu en Rust i CLI amb cerca difusa sobre les 1.500 icones, generació de fragments Rust verificats i exportació de fotogrames PNG, eliminant al·lucinacions de variants a <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong> i <strong>Codex</strong>. Combina-ho amb la Skill del workspace (<code>.agents/skills/animateicons-rs/SKILL.md</code>) i el Plugin (<code>plugins/animateicons-rs</code>).",
+    ai_b1: "Cerca difusa entre les 1.500 icones Lucide i Huge amb filtre per llibreria",
+    ai_b2: "Fragments Rust verificats per a <code>egui</code>, <code>iced</code>, <code>slint</code>, <code>gtk4</code> i <code>tiny-skia</code>",
+    ai_b3: "Exportació de fotogrames d'animació a PNG mitjançant <code>animateicons-tiny-skia</code>",
+    copy_mcp_install_aria: "Copiar l'ordre cargo install per a animateicons-mcp",
+    ai_cli_head: "Exemples ràpids de CLI",
     arch_kicker: "Disseny tècnic",
     arch_title: "Construït per a rendiment natiu",
     arch_pipeline_aria: "Pipeline d'arquitectura",
@@ -674,14 +826,12 @@ function applyLanguage(lang, { persist = false } = {}) {
   }
 
   // Keep dynamic playground elements synchronized
-  const countEl = document.getElementById("visible-count");
-  if (countEl) countEl.textContent = String(state.visibleCount);
+  updatePlaygroundCounts();
+  updateLoadMoreButton();
   if (loopToggle) {
     loopToggle.textContent = state.looping ? t("pg_pause_all") : t("pg_play_all");
   }
-  for (const card of document.querySelectorAll(".icon-card[data-variant]")) {
-    card.title = `${t("pg_card_title_prefix")} ${card.dataset.variant}`;
-  }
+  refreshCardTitles();
 
   if (persist) {
     try {
@@ -701,29 +851,179 @@ function initLangSwitcher() {
   });
 }
 
+function sampleCurve(p1, p2, u) {
+  const inv = 1 - u;
+  return 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u;
+}
+
+function sampleCurveDerivative(p1, p2, u) {
+  const inv = 1 - u;
+  return 3 * inv * inv * p1 + 6 * inv * u * (p2 - p1) + 3 * u * u * (1 - p2);
+}
+
+function cubicBezier(x1, y1, x2, y2, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+
+  let u = x;
+  for (let i = 0; i < 8; i++) {
+    const currentX = sampleCurve(x1, x2, u) - x;
+    if (Math.abs(currentX) < 1e-6) {
+      return sampleCurve(y1, y2, u);
+    }
+    const deriv = sampleCurveDerivative(x1, x2, u);
+    if (Math.abs(deriv) < 1e-6) break;
+    u -= currentX / deriv;
+  }
+
+  let lo = 0;
+  let hi = 1;
+  u = x;
+  for (let i = 0; i < 16; i++) {
+    const currentX = sampleCurve(x1, x2, u);
+    if (Math.abs(currentX - x) < 1e-6) break;
+    if (x > currentX) lo = u;
+    else hi = u;
+    u = 0.5 * (lo + hi);
+  }
+
+  return sampleCurve(y1, y2, u);
+}
+
+function sampleEasing(ease, t) {
+  const clamped = Math.max(0, Math.min(1, t));
+  if (Array.isArray(ease) && ease.length === 4) {
+    return cubicBezier(ease[0], ease[1], ease[2], ease[3], clamped);
+  }
+  switch (ease) {
+    case "lin":
+    case "linear":
+      return clamped;
+    case "in":
+    case "easeIn":
+      return cubicBezier(0.42, 0.0, 1.0, 1.0, clamped);
+    case "out":
+    case "easeOut":
+      return cubicBezier(0.0, 0.0, 0.58, 1.0, clamped);
+    case "io":
+    case "easeInOut":
+    default:
+      return cubicBezier(0.42, 0.0, 0.58, 1.0, clamped);
+  }
+}
+
+function evaluateTrack(tr, elapsed, durationScale) {
+  const kf = tr.k;
+  if (!Array.isArray(kf) || kf.length === 0) return 0;
+  if (kf.length === 1) return kf[0];
+
+  const scale = Math.max(0.01, durationScale);
+  const delay = (tr.dl || 0) * scale;
+  const duration = (tr.d ?? 0.6) * scale;
+
+  if (elapsed <= delay) return kf[0];
+  if (duration <= 1e-6 || elapsed >= delay + duration) return kf[kf.length - 1];
+
+  const progress = Math.max(0, Math.min(1, (elapsed - delay) / duration));
+  const segCount = kf.length - 1;
+  const times = tr.t;
+
+  for (let i = 0; i < segCount; i++) {
+    const t0 = times && times[i] !== undefined ? times[i] : i / segCount;
+    const t1 = times && times[i + 1] !== undefined ? times[i + 1] : (i + 1) / segCount;
+    if (progress <= t1 || i + 1 === segCount) {
+      const span = t1 - t0;
+      const localT = span <= 1e-6 ? 1 : Math.max(0, Math.min(1, (progress - t0) / span));
+      const eased = sampleEasing(tr.e, localT);
+      return kf[i] + (kf[i + 1] - kf[i]) * eased;
+    }
+  }
+
+  return kf[kf.length - 1];
+}
+
+function normalizePropName(p) {
+  switch (p) {
+    case "rotate":
+      return "rot";
+    case "scale":
+    case "sc":
+      return "s";
+    case "scaleX":
+      return "sx";
+    case "scaleY":
+      return "sy";
+    case "skewX":
+      return "skx";
+    case "skewY":
+      return "sky";
+    case "opacity":
+      return "op";
+    case "strokeDashoffset":
+      return "do";
+    case "pathLength":
+      return "pl";
+    default:
+      return p;
+  }
+}
+
+function applyAnimOrigin(el, anim) {
+  if (anim.box === "view") {
+    el.style.transformBox = "view-box";
+    el.style.transformOrigin = anim.o || "50% 50%";
+  } else {
+    el.style.transformBox = "fill-box";
+    el.style.transformOrigin = anim.o || "50% 50%";
+  }
+}
+
 function createSvgNode(spec, targets) {
-  const el = document.createElementNS(SVG_NS, spec.tag);
+  const tag = spec.t || spec.tag || "path";
+  const el = document.createElementNS(SVG_NS, tag);
+
   if (spec.d) el.setAttribute("d", spec.d);
   if (spec.cx !== undefined) el.setAttribute("cx", String(spec.cx));
   if (spec.cy !== undefined) el.setAttribute("cy", String(spec.cy));
   if (spec.r !== undefined) el.setAttribute("r", String(spec.r));
-  if (spec.x !== undefined) el.setAttribute("x", String(spec.x));
-  if (spec.y !== undefined) el.setAttribute("y", String(spec.y));
-  if (spec.width !== undefined) el.setAttribute("width", String(spec.width));
-  if (spec.height !== undefined) el.setAttribute("height", String(spec.height));
   if (spec.rx !== undefined) el.setAttribute("rx", String(spec.rx));
   if (spec.ry !== undefined) el.setAttribute("ry", String(spec.ry));
-  if (spec.dasharray) {
-    el.setAttribute("stroke-dasharray", String(spec.dasharray));
+  if (spec.x !== undefined) el.setAttribute("x", String(spec.x));
+  if (spec.y !== undefined) el.setAttribute("y", String(spec.y));
+  const w = spec.w ?? spec.width;
+  const h = spec.h ?? spec.height;
+  if (w !== undefined) el.setAttribute("width", String(w));
+  if (h !== undefined) el.setAttribute("height", String(h));
+  if (spec.x1 !== undefined) el.setAttribute("x1", String(spec.x1));
+  if (spec.y1 !== undefined) el.setAttribute("y1", String(spec.y1));
+  if (spec.x2 !== undefined) el.setAttribute("x2", String(spec.x2));
+  if (spec.y2 !== undefined) el.setAttribute("y2", String(spec.y2));
+
+  if (spec.f === true) el.setAttribute("fill", "currentColor");
+  else if (spec.f === false) el.setAttribute("fill", "none");
+
+  if (spec.s === false) el.setAttribute("stroke", "none");
+  else if (spec.s === true) el.setAttribute("stroke", "currentColor");
+
+  const da = spec.da ?? spec.dasharray;
+  if (da !== undefined && da !== null && da !== "") {
+    el.setAttribute("stroke-dasharray", String(da));
     el.setAttribute("stroke-dashoffset", "0");
   }
-  if (spec.anim) {
-    el.style.transformBox = spec.anim.origin && spec.anim.origin.includes("%") ? "fill-box" : "view-box";
-    el.style.transformOrigin = spec.anim.origin || "center";
-    targets.push({ el, anim: spec.anim });
+
+  const anim = spec.a;
+  if (anim) {
+    applyAnimOrigin(el, anim);
+    if (Array.isArray(anim.tr) && anim.tr.some((tr) => normalizePropName(tr.p) === "pl")) {
+      el.setAttribute("pathLength", "1");
+      el.setAttribute("stroke-dasharray", "1");
+      el.setAttribute("stroke-dashoffset", "0");
+    }
+    targets.push({ el, anim });
   }
-  if (spec.children) {
-    for (const child of spec.children) {
+
+  if (Array.isArray(spec.c)) {
+    for (const child of spec.c) {
       el.appendChild(createSvgNode(child, targets));
     }
   }
@@ -731,23 +1031,30 @@ function createSvgNode(spec, targets) {
 }
 
 function buildAnimatedSvg(iconDef, size, strokeWidth) {
+  const vb = typeof iconDef.vb === "number" && iconDef.vb > 0 ? iconDef.vb : 24;
+  const sw = typeof iconDef.sw === "number" && iconDef.sw > 0 ? iconDef.sw : 2;
+  const scaledSw = (strokeWidth / 2.0) * sw * (vb / 24);
+
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("viewBox", `0 0 ${vb} ${vb}`);
   svg.setAttribute("width", String(size));
   svg.setAttribute("height", String(size));
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", String(strokeWidth));
+  svg.setAttribute("stroke-width", String(Number(scaledSw.toFixed(4))));
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
 
+  svg._vb = vb;
+  svg._sw = sw;
+
   const targets = [];
-  if (iconDef.rootAnim) {
-    svg.style.transformOrigin = iconDef.rootAnim.origin || "center";
-    targets.push({ el: svg, anim: iconDef.rootAnim });
+  if (iconDef.ra) {
+    applyAnimOrigin(svg, iconDef.ra);
+    targets.push({ el: svg, anim: iconDef.ra });
   }
-  for (const node of iconDef.nodes) {
+  for (const node of iconDef.c || []) {
     svg.appendChild(createSvgNode(node, targets));
   }
 
@@ -761,49 +1068,82 @@ function playSvg(svg, durationScale = 1.0) {
   if (reduced) return;
 
   for (const { el, anim } of svg._targets) {
-    const count = Math.max(
-      anim.x?.length || 0,
-      anim.y?.length || 0,
-      anim.rotate?.length || 0,
-      anim.scale?.length || 0,
-      anim.scaleX?.length || 0,
-      anim.scaleY?.length || 0,
-      anim.skewX?.length || 0,
-      anim.opacity?.length || 0,
-      anim.dashoffset?.length || 0,
-    );
-    if (count < 2) continue;
+    const tracks = anim?.tr;
+    if (!Array.isArray(tracks) || tracks.length === 0) continue;
+
+    const scale = Math.max(0.01, durationScale);
+    let maxEnd = 0;
+    for (const tr of tracks) {
+      const end = ((tr.dl || 0) + (tr.d ?? 0.6)) * scale;
+      if (end > maxEnd) maxEnd = end;
+    }
+    const totalDur = Math.max(0.08, maxEnd);
+    const steps = Math.max(12, Math.min(40, Math.ceil(totalDur * 28)));
+
+    const byProp = new Map();
+    for (const tr of tracks) {
+      byProp.set(normalizePropName(tr.p), tr);
+    }
+
+    const hasTranslate = byProp.has("x") || byProp.has("y");
+    const hasRotate = byProp.has("rot");
+    const hasSkewX = byProp.has("skx");
+    const hasSkewY = byProp.has("sky");
+    const hasScale = byProp.has("s") || byProp.has("sx") || byProp.has("sy");
+    const hasOpacity = byProp.has("op");
+    const hasDashoffset = byProp.has("do");
+    const hasPathLength = byProp.has("pl");
 
     const frames = [];
-    for (let i = 0; i < count; i++) {
-      const frame = {};
+    for (let i = 0; i <= steps; i++) {
+      const frac = i / steps;
+      const elapsed = frac * totalDur;
+      const frame = { offset: frac };
       const parts = [];
-      const pick = (arr, fallback) => (arr ? arr[Math.min(i, arr.length - 1)] : fallback);
 
-      const x = pick(anim.x, 0);
-      const y = pick(anim.y, 0);
-      if (anim.x || anim.y) parts.push(`translate(${x}px, ${y}px)`);
-      if (anim.rotate) parts.push(`rotate(${pick(anim.rotate, 0)}deg)`);
-      if (anim.skewX) parts.push(`skewX(${pick(anim.skewX, 0)}deg)`);
-      if (anim.scale) {
-        const s = pick(anim.scale, 1);
-        parts.push(`scale(${s})`);
-      } else if (anim.scaleX || anim.scaleY) {
-        parts.push(`scale(${pick(anim.scaleX, 1)}, ${pick(anim.scaleY, 1)})`);
+      if (hasTranslate) {
+        const tx = byProp.has("x") ? evaluateTrack(byProp.get("x"), elapsed, durationScale) : 0;
+        const ty = byProp.has("y") ? evaluateTrack(byProp.get("y"), elapsed, durationScale) : 0;
+        parts.push(`translate(${tx}px, ${ty}px)`);
       }
+      if (hasRotate) {
+        const rot = evaluateTrack(byProp.get("rot"), elapsed, durationScale);
+        parts.push(`rotate(${rot}deg)`);
+      }
+      if (hasSkewX) {
+        const skx = evaluateTrack(byProp.get("skx"), elapsed, durationScale);
+        parts.push(`skewX(${skx}deg)`);
+      }
+      if (hasSkewY) {
+        const sky = evaluateTrack(byProp.get("sky"), elapsed, durationScale);
+        parts.push(`skewY(${sky}deg)`);
+      }
+      if (hasScale) {
+        const uniform = byProp.has("s") ? evaluateTrack(byProp.get("s"), elapsed, durationScale) : 1;
+        const sx = uniform * (byProp.has("sx") ? evaluateTrack(byProp.get("sx"), elapsed, durationScale) : 1);
+        const sy = uniform * (byProp.has("sy") ? evaluateTrack(byProp.get("sy"), elapsed, durationScale) : 1);
+        parts.push(`scale(${sx}, ${sy})`);
+      }
+
       if (parts.length) frame.transform = parts.join(" ");
-      if (anim.opacity) frame.opacity = pick(anim.opacity, 1);
-      if (anim.dashoffset) frame.strokeDashoffset = pick(anim.dashoffset, 0);
-      if (anim.times && anim.times[i] !== undefined) frame.offset = anim.times[i];
+      if (hasOpacity) {
+        const op = evaluateTrack(byProp.get("op"), elapsed, durationScale);
+        frame.opacity = Math.max(0, Math.min(1, op));
+      }
+      if (hasDashoffset) {
+        frame.strokeDashoffset = evaluateTrack(byProp.get("do"), elapsed, durationScale);
+      } else if (hasPathLength) {
+        const pl = Math.max(0, Math.min(1, evaluateTrack(byProp.get("pl"), elapsed, durationScale)));
+        frame.strokeDashoffset = 1 - pl;
+      }
 
       frames.push(frame);
     }
 
     el.getAnimations().forEach((a) => a.cancel());
     el.animate(frames, {
-      duration: Math.max(80, (anim.dur || 0.7) * 1000 * durationScale),
-      delay: (anim.delay || 0) * 1000 * durationScale,
-      easing: EASE_MAP[anim.ease] || EASE_MAP.easeInOut,
+      duration: Math.max(80, totalDur * 1000),
+      easing: "linear",
       fill: "none",
     });
   }
@@ -824,47 +1164,167 @@ function mountInlineIcons() {
   }
 }
 
-// Playground rendering
+// Playground helpers & rendering
 const gridEl = document.getElementById("playground-grid");
+const loadMoreBtn = document.getElementById("load-more-btn");
+const copyFormatSelect = document.getElementById("copy-format");
+const libFilterButtons = [...document.querySelectorAll("[data-lib-filter]")];
 let playgroundSvgs = [];
 
-function renderPlayground(query = "") {
-  const q = query.trim().toLowerCase();
-  const matches = ICONS.filter(
-    (ic) => !q || ic.id.includes(q) || ic.variant.toLowerCase().includes(q) || ic.tags.includes(q),
-  );
+function getIconLib(ic) {
+  return ic.l === "huge" || ic.l === "hu" ? "huge" : "lucide";
+}
 
-  gridEl.replaceChildren();
-  playgroundSvgs = [];
+function getIconVariant(ic) {
+  const raw = ic.v || ic.variant || "";
+  return raw.startsWith("Icon::") ? raw : `Icon::${raw}`;
+}
 
-  for (const ic of matches) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "icon-card";
-    btn.dataset.variant = ic.variant;
-    btn.title = `${t("pg_card_title_prefix")} ${ic.variant}`;
+function formatNumber(n) {
+  const sep = state.lang === "en" ? "," : ".";
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+}
 
-    const svg = buildAnimatedSvg(ic, state.size, state.strokeWidth);
-    playgroundSvgs.push(svg);
+function formatCardTitle(variant) {
+  if (state.copyFormat === "variant") {
+    return `${t("pg_card_title_prefix")} ${variant}`;
+  }
+  return `${t("pg_card_title_prefix")} ${state.copyFormat} (${variant})`;
+}
 
-    const label = document.createElement("span");
-    label.className = "icon-card-name";
-    label.textContent = ic.id;
+function refreshCardTitles() {
+  for (const card of document.querySelectorAll(".icon-card[data-variant]")) {
+    card.title = formatCardTitle(card.dataset.variant);
+  }
+}
 
-    btn.append(svg, label);
-    btn.addEventListener("mouseenter", () => playSvg(svg, state.durationScale));
-    btn.addEventListener("focus", () => playSvg(svg, state.durationScale));
-    btn.addEventListener("click", () => {
-      playSvg(svg, state.durationScale);
-      copyText(ic.variant);
-    });
+function formatCopySnippet(iconObj, format) {
+  const variant = getIconVariant(iconObj);
+  const size = state.size;
+  switch (format) {
+    case "egui":
+      return `ui.add(\n    AnimatedIcon::new(${variant})\n        .size(${size.toFixed(1)})\n        .trigger(Trigger::Hover),\n);`;
+    case "iced":
+      return `AnimatedIconProgram::new(${variant}, self.now)\n    .size(${size.toFixed(1)})\n    .color(Color::WHITE)\n    .view()`;
+    case "slint":
+      return `let compiled = ${variant}.def().compile()?;\nlet img = render_slint_image(&compiled, true, elapsed, RenderOptions {\n    size_px: ${size * 2},\n    color: Color::WHITE,\n    ..Default::default()\n});`;
+    case "gtk4":
+      return `let looping = Rc::new(Cell::new(false));\nlet icon = animated_icon_widget(\n    ${variant},\n    ${size},\n    (0.91, 0.36, 0.16, 1.0),\n    looping,\n);`;
+    case "tiny-skia":
+      return `let compiled = ${variant}.def().compile()?;\nif let Some(pixmap) = render_to_pixmap(&compiled, true, 0.35, RenderOptions {\n    size_px: ${size * 2},\n    color: Color::from_rgba8(232, 93, 42, 255),\n    ..Default::default()\n}) {\n    pixmap.save_png("icon-frame.png")?;\n}`;
+    case "variant":
+    default:
+      return variant;
+  }
+}
 
-    gridEl.appendChild(btn);
+function getFilteredMatches() {
+  const q = state.query.trim().toLowerCase();
+  return catalog.filter((ic) => {
+    if (state.libFilter !== "all" && getIconLib(ic) !== state.libFilter) {
+      return false;
+    }
+    if (!q) return true;
+    const name = (ic.n || ic.id || "").toLowerCase();
+    const id = (ic.id || "").toLowerCase();
+    const variant = getIconVariant(ic).toLowerCase();
+    const tags = (ic.tags || "").toLowerCase();
+    return name.includes(q) || id.includes(q) || variant.includes(q) || tags.includes(q);
+  });
+}
+
+function updatePlaygroundCounts() {
+  const visibleEl = document.getElementById("visible-count");
+  const matchingEl = document.getElementById("matching-count");
+  const totalEl = document.getElementById("total-count");
+  if (visibleEl) visibleEl.textContent = formatNumber(state.visibleCount);
+  if (matchingEl) matchingEl.textContent = formatNumber(state.matchingCount);
+  if (totalEl) totalEl.textContent = formatNumber(state.totalCount);
+}
+
+function updateLoadMoreButton() {
+  if (!loadMoreBtn) return;
+  const remaining = state.matchingCount - state.visibleCount;
+  if (remaining > 0) {
+    const nextCount = Math.min(BATCH_SIZE, remaining);
+    loadMoreBtn.hidden = false;
+    loadMoreBtn.textContent = t("pg_load_more_count")
+      .replace("{count}", formatNumber(nextCount))
+      .replace("{remaining}", formatNumber(remaining));
+  } else {
+    loadMoreBtn.hidden = true;
+  }
+}
+
+function createIconCard(ic) {
+  const variant = getIconVariant(ic);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "icon-card";
+  btn.dataset.variant = variant;
+  btn.title = formatCardTitle(variant);
+
+  const svg = buildAnimatedSvg(ic, state.size, state.strokeWidth);
+
+  const label = document.createElement("span");
+  label.className = "icon-card-name";
+  label.textContent = ic.n || ic.id;
+
+  btn.append(svg, label);
+  btn.addEventListener("mouseenter", () => playSvg(svg, state.durationScale));
+  btn.addEventListener("focus", () => playSvg(svg, state.durationScale));
+  btn.addEventListener("click", () => {
+    playSvg(svg, state.durationScale);
+    const snippet = formatCopySnippet(ic, state.copyFormat);
+    const toastLabel = state.copyFormat === "variant"
+      ? variant
+      : `${variant} (${state.copyFormat})`;
+    copyText(snippet, toastLabel);
+  });
+
+  return { btn, svg };
+}
+
+function renderPlayground({ append = false } = {}) {
+  if (!gridEl) return;
+  const matches = getFilteredMatches();
+  const targetLimit = Math.min(state.renderLimit, matches.length);
+
+  if (!append) {
+    gridEl.replaceChildren();
+    playgroundSvgs = [];
   }
 
-  state.visibleCount = matches.length;
-  const countEl = document.getElementById("visible-count");
-  if (countEl) countEl.textContent = String(matches.length);
+  const startIndex = append ? playgroundSvgs.length : 0;
+  const slice = matches.slice(startIndex, targetLimit);
+
+  if (matches.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "playground-empty";
+    empty.textContent = t("pg_empty");
+    gridEl.appendChild(empty);
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const ic of slice) {
+      const { btn, svg } = createIconCard(ic);
+      playgroundSvgs.push(svg);
+      frag.appendChild(btn);
+    }
+    gridEl.appendChild(frag);
+  }
+
+  state.visibleCount = playgroundSvgs.length;
+  state.matchingCount = matches.length;
+  state.totalCount = catalog.length;
+
+  updatePlaygroundCounts();
+  updateLoadMoreButton();
+
+  if (state.looping) {
+    for (let i = startIndex; i < playgroundSvgs.length; i++) {
+      playSvg(playgroundSvgs[i], state.durationScale);
+    }
+  }
 }
 
 // Controls
@@ -877,7 +1337,34 @@ const speedOut = document.getElementById("speed-out");
 const strokeOut = document.getElementById("stroke-out");
 const loopToggle = document.getElementById("loop-toggle");
 
-searchInput?.addEventListener("input", (e) => renderPlayground(e.target.value));
+searchInput?.addEventListener("input", (e) => {
+  state.query = e.target.value;
+  state.renderLimit = BATCH_SIZE;
+  renderPlayground();
+});
+
+for (const pill of libFilterButtons) {
+  pill.addEventListener("click", () => {
+    const nextFilter = pill.dataset.libFilter || "all";
+    if (nextFilter === state.libFilter) return;
+    state.libFilter = nextFilter;
+    for (const btn of libFilterButtons) {
+      btn.setAttribute("aria-pressed", String(btn === pill));
+    }
+    state.renderLimit = BATCH_SIZE;
+    renderPlayground();
+  });
+}
+
+copyFormatSelect?.addEventListener("change", (e) => {
+  state.copyFormat = e.target.value || "variant";
+  refreshCardTitles();
+});
+
+loadMoreBtn?.addEventListener("click", () => {
+  state.renderLimit += BATCH_SIZE;
+  renderPlayground({ append: true });
+});
 
 sizeSlider?.addEventListener("input", (e) => {
   state.size = Number(e.target.value);
@@ -897,7 +1384,8 @@ strokeSlider?.addEventListener("input", (e) => {
   state.strokeWidth = Number(e.target.value);
   strokeOut.textContent = state.strokeWidth.toFixed(1);
   for (const svg of playgroundSvgs) {
-    svg.setAttribute("stroke-width", String(state.strokeWidth));
+    const scaled = (state.strokeWidth / 2.0) * (svg._sw ?? 2) * ((svg._vb ?? 24) / 24);
+    svg.setAttribute("stroke-width", String(Number(scaled.toFixed(4))));
   }
 });
 
@@ -1031,12 +1519,12 @@ function showToast(msg) {
   }, 2000);
 }
 
-async function copyText(text) {
+async function copyText(text, label = text) {
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${t("toast_copied")}: ${text}`);
+    showToast(`${t("toast_copied")}: ${label}`);
   } catch {
-    showToast(text);
+    showToast(label);
   }
 }
 
@@ -1051,10 +1539,25 @@ document.addEventListener("click", (e) => {
   }
 });
 
+async function loadFullCatalog() {
+  try {
+    const res = await fetch("./icons-catalog.json");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return;
+    catalog = data;
+    state.renderLimit = BATCH_SIZE;
+    renderPlayground();
+  } catch {
+    // Keep built-in 18 icons gracefully (e.g. opened via file://)
+  }
+}
+
 // Boot
 mountInlineIcons();
-renderPlayground("");
+renderPlayground();
 initTabs();
 initThemeToggle();
 initLangSwitcher();
 applyLanguage(detectInitialLang());
+loadFullCatalog();

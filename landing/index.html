@@ -47,6 +47,7 @@
         <a href="#origin" data-i18n="nav_origin">AnimateIcons</a>
         <a href="#playground" data-i18n="nav_playground">Playground</a>
         <a href="#frameworks" data-i18n="nav_frameworks">Frameworks</a>
+        <a href="#ai-tools" data-i18n="nav_ai">MCP &amp; Skill</a>
         <a href="#architecture" data-i18n="nav_architecture">Architecture</a>
         <a href="#licenses" data-i18n="nav_licenses">Licenses</a>
       </nav>
@@ -110,6 +111,9 @@
               Copy
             </button>
           </div>
+          <p class="install-note" data-i18n-html="hero_umbrella_note">
+            Or use the umbrella crate: <code>cargo add animateicons -F egui</code>
+          </p>
         </div>
 
         <!-- Simulated Native Rust Desktop Window -->
@@ -235,8 +239,8 @@
             <p class="section-kicker" data-i18n="pg_kicker">Live Playground</p>
             <h2 data-i18n="pg_title">Try them right now</h2>
             <p class="section-desc" data-i18n-html="pg_desc">
-              Interactive sample from the catalog using the exact same keyframes and <code>cubic-bezier</code> curves.
-              Click any icon to copy its Rust variant (<code>Icon::Lu...</code>).
+              Interactive catalog using the exact same keyframes and <code>cubic-bezier</code> curves.
+              Click any icon to copy its Rust variant or ready-to-paste framework snippet.
             </p>
           </div>
         </div>
@@ -244,8 +248,26 @@
         <div class="playground-controls">
           <label class="search-field">
             <span class="sr-only" data-i18n="pg_search_sr">Search icons</span>
-            <input type="search" id="icon-search" data-i18n-placeholder="pg_search_placeholder" placeholder="Search icon (bell, settings, trash, wifi...)" autocomplete="off">
+            <input type="search" id="icon-search" data-i18n-placeholder="pg_search_placeholder" placeholder="Search 1,500 icons (bell, settings, trash, wifi...)" autocomplete="off">
           </label>
+
+          <div class="lib-filter-group" role="group" data-i18n-aria-label="pg_lib_filter_aria" aria-label="Filter by icon library">
+            <button type="button" class="lib-pill" data-lib-filter="all" aria-pressed="true" data-i18n="pg_filter_all">All (1,500)</button>
+            <button type="button" class="lib-pill" data-lib-filter="lucide" aria-pressed="false" data-i18n="pg_filter_lucide">Lucide (999)</button>
+            <button type="button" class="lib-pill" data-lib-filter="huge" aria-pressed="false" data-i18n="pg_filter_huge">Huge (501)</button>
+          </div>
+
+          <div class="select-group">
+            <label for="copy-format" data-i18n="pg_copy_label">Copy as</label>
+            <select id="copy-format">
+              <option value="variant" data-i18n="pg_copy_variant">Variant (Icon::...)</option>
+              <option value="egui" data-i18n="pg_copy_egui">egui snippet</option>
+              <option value="iced" data-i18n="pg_copy_iced">Iced snippet</option>
+              <option value="slint" data-i18n="pg_copy_slint">Slint snippet</option>
+              <option value="gtk4" data-i18n="pg_copy_gtk4">GTK4 snippet</option>
+              <option value="tiny-skia" data-i18n="pg_copy_skia">tiny-skia snippet</option>
+            </select>
+          </div>
 
           <div class="slider-group">
             <label for="size-slider"><span data-i18n="pg_size">Size</span> <output id="size-out">36px</output></label>
@@ -267,8 +289,12 @@
 
         <div class="playground-grid" id="playground-grid" aria-live="polite"></div>
 
+        <div class="playground-more">
+          <button type="button" class="btn btn-ghost" id="load-more-btn" hidden data-i18n="pg_load_more">Load more</button>
+        </div>
+
         <p class="playground-foot" id="playground-foot" data-i18n-html="pg_foot">
-          Showing <strong id="visible-count">18</strong> featured icons on the web · The <code>animateicons-core</code> crate includes all <strong>1,500</strong> icons via feature flags (<code>lucide</code> and <code>huge</code>).
+          Showing <strong id="visible-count">18</strong> of <strong id="matching-count">18</strong> matching icons (<strong id="total-count">18</strong> in catalog) · Click any card to copy.
         </p>
       </div>
     </section>
@@ -475,8 +501,68 @@ if let Some(pixmap) = render_to_pixmap(&amp;compiled, true, 0.35, opts) {
       </div>
     </section>
 
+    <!-- AI Agents, MCP Server & Skill -->
+    <section class="section section-alt" id="ai-tools">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="ai_kicker">AI-ready workflow</p>
+            <h2 data-i18n="ai_title">AI Agents, MCP Server &amp; Skill</h2>
+            <p class="section-desc" data-i18n-html="ai_desc">
+              Give coding agents deterministic access to all 1,500 icons, verified Rust snippets, and PNG exports—eliminating hallucinated <code>Icon::...</code> variants.
+            </p>
+          </div>
+        </div>
+
+        <div class="ai-grid">
+          <div class="ai-card">
+            <h3 data-i18n="ai_card_title">animateicons-mcp &amp; Workspace Skill</h3>
+            <p data-i18n-html="ai_card_desc">
+              <code>animateicons-mcp</code> is a native Rust MCP server and CLI with fuzzy search across all 1,500 icons, verified Rust snippet generation, and PNG frame export—eliminating LLM variant hallucinations in <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, and <strong>Codex</strong>. Pair it with the workspace Skill (<code>.agents/skills/animateicons-rs/SKILL.md</code>) and Plugin (<code>plugins/animateicons-rs</code>).
+            </p>
+            <ul class="bullet-list">
+              <li data-i18n="ai_b1">Fuzzy search across all 1,500 Lucide &amp; Huge icons with library filtering</li>
+              <li data-i18n-html="ai_b2">Verified Rust snippets for <code>egui</code>, <code>iced</code>, <code>slint</code>, <code>gtk4</code>, and <code>tiny-skia</code></li>
+              <li data-i18n-html="ai_b3">PNG animation frame export via <code>animateicons-tiny-skia</code></li>
+            </ul>
+            <div class="cmd-chip">
+              <code>cargo install --path crates/animateicons-mcp</code>
+              <button type="button" class="copy-btn" data-copy="cargo install --path crates/animateicons-mcp" data-i18n="btn_copy" data-i18n-aria-label="copy_mcp_install_aria" aria-label="Copy cargo install command for animateicons-mcp">Copy</button>
+            </div>
+          </div>
+
+          <div class="ai-code-stack">
+            <div class="code-box">
+              <div class="code-head">
+                <span>mcp_config.json</span>
+                <button type="button" class="copy-btn" data-copy-target="code-mcp-config" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre><code id="code-mcp-config">{
+  "mcpServers": {
+    "animateicons-rs": {
+      "command": "animateicons-mcp",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="code-box">
+              <div class="code-head">
+                <span data-i18n="ai_cli_head">CLI quick examples</span>
+                <button type="button" class="copy-btn" data-copy-target="code-mcp-cli" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre><code id="code-mcp-cli">animateicons-mcp search bell
+animateicons-mcp snippet LuBellRing --framework egui
+animateicons-mcp export LuBellRing --out ./frames --frames 12</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Architecture -->
-    <section class="section section-alt" id="architecture">
+    <section class="section" id="architecture">
       <div class="container">
         <div class="section-head">
           <div>
@@ -541,7 +627,7 @@ if let Some(pixmap) = render_to_pixmap(&amp;compiled, true, 0.35, opts) {
     </section>
 
     <!-- Licenses -->
-    <section class="section" id="licenses">
+    <section class="section section-alt" id="licenses">
       <div class="container">
         <div class="section-head">
           <div>

@@ -8,6 +8,7 @@ Guidance for AI coding agents working in `animateicons-rs`.
 
 ### Workspace Layout
 
+- `crates/animateicons` — Umbrella crate re-exporting `animateicons-core` and feature-gated GUI adapters (`egui`, `iced`, `slint`, `gtk4`, `tiny-skia`).
 - `crates/animateicons-core` — Framework-agnostic SVG + keyframe animation engine (`kurbo`). No GUI dependencies.
   - `src/easing.rs` — CSS/Motion cubic-Bézier curves (`Linear`, `EaseIn`, `EaseOut`, `EaseInOut`, `CubicBezier`).
   - `src/anim.rs` — `Origin`, `Track`, `NodeAnimation`, `EvaluatedPose`, 2D affine transforms.
@@ -18,7 +19,9 @@ Guidance for AI coding agents working in `animateicons-rs`.
 - `crates/animateicons-iced` — `iced` canvas widget (`AnimatedIconProgram`) + `examples/iced_demo.rs`.
 - `crates/animateicons-slint` — `slint::Image` helper (via `animateicons-tiny-skia`) + `examples/slint_demo.rs`.
 - `crates/animateicons-gtk4` — `gtk4::DrawingArea` + Cairo widget + `examples/gtk4_demo.rs`.
+- `crates/animateicons-mcp` — Native Rust MCP stdio server (JSON-RPC 2.0) and CLI (`search`, `snippet`, `info`, `frameworks`, `export`, `dump-web-catalog`).
 - `tools/generate_icons.py` — Code generator converting extracted AnimateIcons JSON into `crates/animateicons-core/src/generated/`.
+- `tools/publish_crates.sh` — Packaging verification (`--check`) and topological publish script (`--publish`).
 
 ## Coding Standards & Invariants
 

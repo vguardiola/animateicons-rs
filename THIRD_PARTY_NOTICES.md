@@ -128,3 +128,5 @@ All crates in this workspace are licensed under **MIT** (with icon data subject 
 | `animateicons-iced` | `iced` | `MIT` |
 | `animateicons-gtk4` | `gtk4-rs` / system GTK4 | `MIT` (bindings) / `LGPL-2.1` (GTK4 C library) |
 | `animateicons-slint` | `slint` | `GPL-3.0-only` OR `Slint-Royalty-free-2.0` (requires attribution) OR Commercial |
+| `animateicons` | `animateicons-core` + optional GUI adapters | `MIT` (optional adapter licenses apply when enabled) |
+| `animateicons-mcp` | `serde`, `serde_json`, `thiserror`, `animateicons-tiny-skia` | `MIT OR Apache-2.0` (`serde`, `thiserror`), `BSD-3-Clause` (`tiny-skia`) |

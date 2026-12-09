@@ -2,7 +2,14 @@
 name = "animateicons-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/animateicons-core"
+readme = "README.md"
+keywords = ["icons", "svg", "animation", "vector", "lucide"]
+categories = ["gui", "graphics"]
 description = "Framework-agnostic animated vector icon engine ported from AnimateIcons (1,500 icons)"
 
 [features]

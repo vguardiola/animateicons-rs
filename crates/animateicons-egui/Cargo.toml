@@ -2,11 +2,18 @@
 name = "animateicons-egui"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/animateicons-egui"
+readme = "README.md"
+keywords = ["icons", "egui", "animation", "svg", "widget"]
+categories = ["gui", "graphics"]
 description = "egui renderer and widget for AnimateIcons vector animations"
 
 [dependencies]
-animateicons-core = { path = "../animateicons-core" }
+animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
 egui = "0.31"
 kurbo = "0.11"
 

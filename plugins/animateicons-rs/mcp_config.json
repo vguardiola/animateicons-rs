@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "animateicons-rs": {
+      "command": "animateicons-mcp",
+      "args": ["mcp"]
+    }
+  }
+}

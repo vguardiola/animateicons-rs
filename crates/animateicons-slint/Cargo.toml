@@ -2,12 +2,19 @@
 name = "animateicons-slint"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/animateicons-slint"
+readme = "README.md"
+keywords = ["icons", "slint", "animation", "svg", "gui"]
+categories = ["gui", "graphics"]
 description = "Slint image helper and demo for AnimateIcons (all 1,500 icons)"
 
 [dependencies]
-animateicons-core = { path = "../animateicons-core" }
-animateicons-tiny-skia = { path = "../animateicons-tiny-skia" }
+animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
+animateicons-tiny-skia = { version = "0.1.1", path = "../animateicons-tiny-skia" }
 slint = { version = "1.9", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software"] }
 
 [lints]

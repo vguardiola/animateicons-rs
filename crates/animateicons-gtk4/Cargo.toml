@@ -2,11 +2,18 @@
 name = "animateicons-gtk4"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/animateicons-gtk4"
+readme = "README.md"
+keywords = ["icons", "gtk4", "cairo", "animation", "svg"]
+categories = ["gui", "graphics"]
 description = "Native GTK4 + Cairo widget for AnimateIcons (all 1,500 icons)"
 
 [dependencies]
-animateicons-core = { path = "../animateicons-core" }
+animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
 gtk4 = "0.9"
 kurbo = "0.11"
 

@@ -2,11 +2,18 @@
 name = "animateicons-iced"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/animateicons-iced"
+readme = "README.md"
+keywords = ["icons", "iced", "animation", "svg", "canvas"]
+categories = ["gui", "graphics"]
 description = "Iced canvas widget and renderer for AnimateIcons (all 1,500 icons)"
 
 [dependencies]
-animateicons-core = { path = "../animateicons-core" }
+animateicons-core = { version = "0.1.1", path = "../animateicons-core" }
 iced = { version = "0.13", features = ["canvas"] }
 kurbo = "0.11"
 

@@ -191,8 +191,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "animateicons"
+version = "0.1.1"
+dependencies = [
+ "animateicons-core",
+ "animateicons-egui",
+ "animateicons-gtk4",
+ "animateicons-iced",
+ "animateicons-slint",
+ "animateicons-tiny-skia",
+]
+
+[[package]]
 name = "animateicons-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "kurbo 0.11.3",
  "thiserror 2.0.21",
@@ -200,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "animateicons-egui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "animateicons-core",
  "eframe",
@@ -210,7 +222,7 @@ dependencies = [
 
 [[package]]
 name = "animateicons-gtk4"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "animateicons-core",
  "gtk4",
@@ -219,7 +231,7 @@ dependencies = [
 
 [[package]]
 name = "animateicons-iced"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "animateicons-core",
  "iced",
@@ -227,8 +239,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "animateicons-mcp"
+version = "0.1.1"
+dependencies = [
+ "animateicons-core",
+ "animateicons-tiny-skia",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "animateicons-slint"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "animateicons-core",
  "animateicons-tiny-skia",
@@ -237,7 +260,7 @@ dependencies = [
 
 [[package]]
 name = "animateicons-tiny-skia"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "animateicons-core",
  "kurbo 0.11.3",

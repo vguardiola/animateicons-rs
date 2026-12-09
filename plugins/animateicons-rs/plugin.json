@@ -1,0 +1,18 @@
+{
+  "name": "animateicons-rs",
+  "displayName": "AnimateIcons for Rust",
+  "version": "0.1.1",
+  "description": "1,500 native animated vector icons for Rust GUIs (egui, Iced, Slint, GTK4, tiny-skia) with an MCP catalog/snippet server and integration skill.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Víctor Guardiola",
+    "url": "https://github.com/vguardiola"
+  },
+  "homepage": "https://animateicons-rs.dev/",
+  "repository": "https://github.com/vguardiola/animateicons-rs",
+  "suggestedPrompts": [
+    "Search AnimateIcons for notification, bell, and settings icons and show their Rust Icon variants.",
+    "Add an animated Lucide settings icon to my egui toolbar using animateicons-rs with hover and active triggers.",
+    "Write a Rust function using animateicons-tiny-skia to export 12 transparent animated PNG frames for Icon::LuBellRing."
+  ]
+}
